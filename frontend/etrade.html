@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small-Cap E*Trade Activity</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 1rem; text-align: center; }
+        tr:hover { background: #1e293b; }
+        .cvr-low { color: #94a3b8; }
+        .cvr-mid { color: #fde047; }
+        .cvr-high { color: #f97316; font-weight: 600; }
+        .cvr-extreme { color: #ef4444; font-weight: 700; }
+        .expand-row { background: #1e293b; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const API = 'http://localhost:9180';
+
+function fmt(v, dec=2) {
+    if (v === null || v === undefined) return '-';
+    return typeof v === 'number' ? v.toFixed(dec) : v;
+}
+function fmtK(v) {
+    if (!v) return '-';
+    if (Math.abs(v) >= 1e6) return (v/1e6).toFixed(1)+'M';
+    if (Math.abs(v) >= 1e3) return (v/1e3).toFixed(1)+'K';
+    return v.toFixed(0);
+}
+function cvrClass(v) {
+    if (!v || v < 3) return 'cvr-low';
+    if (v < 5) return 'cvr-mid';
+    if (v < 10) return 'cvr-high';
+    return 'cvr-extreme';
+}
+
+function Sidebar({active}) {
+    const [collapsed, setCollapsed] = React.useState(false);
+    const w = collapsed ? 'w-14' : 'w-52';
+    const sections = [
+        { label: 'Trade', items: [
+            { name: 'Scanner', href: '/', icon: '\u{1F50D}' },
+            { name: 'Day Trades', href: '/daytrades', icon: '\u26A1' },
+            { name: 'Swing Trades', href: '/trades', icon: '\u{1F4C8}' },
+            { name: 'Flow', href: '/flow', icon: '\u{1F30A}' },
+        ]},
+        { label: 'Data', items: [
+            { name: 'Symbol', href: '/symbol', icon: '\u{1F3AF}' },
+            { name: 'E*Trade', href: '/etrade', icon: '\u{1F4CA}' },
+            { name: 'Calendar', href: '/calendar', icon: '\u{1F4C5}' },
+            { name: 'Upload', href: '/upload', icon: '\u{2B06}' },
+            { name: 'Simulations', href: '/simulations', icon: '\u{1F9EA}' },
+        ]},
+    ];
+    return (
+        <div className={`fixed top-0 left-0 h-full ${w} bg-slate-900 border-r border-slate-700 flex flex-col transition-all duration-200 z-50`}>
+            <div className="flex items-center justify-between px-3 py-4 border-b border-slate-700">
+                {!collapsed && <span className="text-blue-400 font-bold text-sm">Small-Cap Platform</span>}
+                <button onClick={() => setCollapsed(!collapsed)} className="text-slate-400 hover:text-white text-lg">
+                    {collapsed ? '\u{25B6}' : '\u{25C0}'}
+                </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-2">
+                {sections.map(sec => (
+                    <div key={sec.label} className="mb-2">
+                        {!collapsed && <div className="px-4 py-1 text-xs text-slate-500 uppercase tracking-wider">{sec.label}</div>}
+                        {sec.items.map(item => {
+                            const isActive = active === item.href;
+                            return (
+                                <a key={item.href} href={item.href}
+                                   className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors
+                                       ${isActive ? 'bg-slate-800 text-blue-400 border-r-2 border-blue-400' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
+                                    <span className="text-base">{item.icon}</span>
+                                    {!collapsed && <span>{item.name}</span>}
+                                </a>
+                            );
+                        })}
+                    </div>
+                ))}
+            </nav>
+        </div>
+    );
+}
+
+function StrikeRow({strikes}) {
+    if (!strikes || !strikes.length) return <tr><td colSpan={8} className="text-center text-slate-500 py-2">Loading...</td></tr>;
+    return strikes.map((s, i) => (
+        <tr key={i} className="expand-row text-xs">
+            <td className="px-2 py-1 pl-8"></td>
+            <td className="px-2 py-1">${fmt(s.strike, 1)}</td>
+            <td className="px-2 py-1">{s.option_type || '-'}</td>
+            <td className="px-2 py-1">{s.expiry || '-'}</td>
+            <td className="px-2 py-1 text-right">{fmtK(s.option_volume)}</td>
+            <td className="px-2 py-1 text-right">{fmtK(s.option_dollar_volume)}</td>
+            <td className={`px-2 py-1 text-right ${cvrClass(s.call_volume_ratio)}`}>{fmt(s.call_volume_ratio, 1)}x</td>
+            <td className="px-2 py-1"></td>
+        </tr>
+    ));
+}
+
+function HistoryView() {
+    const [history, setHistory] = React.useState(null);
+    const [loading, setLoading] = React.useState(true);
+    const [search, setSearch] = React.useState('');
+    const [minDays, setMinDays] = React.useState(1);
+    const [sortCol, setSortCol] = React.useState('appearances');
+    const [sortAsc, setSortAsc] = React.useState(false);
+
+    React.useEffect(() => {
+        fetch(`${API}/api/etrade/history?days=90`).then(r => r.json()).then(d => {
+            setHistory(d);
+            setLoading(false);
+        }).catch(() => setLoading(false));
+    }, []);
+
+    if (loading) return <div className="text-center py-10 text-slate-400">Loading history...</div>;
+    if (!history || !history.symbols.length) return <div className="text-center py-10 text-slate-500">No historical data yet. Upload E*Trade CSVs on multiple days.</div>;
+
+    const handleSort = (col) => {
+        if (sortCol === col) setSortAsc(!sortAsc);
+        else { setSortCol(col); setSortAsc(false); }
+    };
+    const sortIcon = (col) => sortCol === col ? (sortAsc ? ' \u25B2' : ' \u25BC') : '';
+
+    let rows = history.symbols.filter(s => s.appearances >= minDays);
+    if (search) rows = rows.filter(s => s.symbol.includes(search.toUpperCase()));
+    rows = [...rows].sort((a, b) => {
+        const av = a[sortCol] || 0, bv = b[sortCol] || 0;
+        if (sortCol === 'symbol') return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+        return sortAsc ? av - bv : bv - av;
+    });
+
+    const totalDates = history.dates.length;
+
+    return (
+        <div>
+            <div className="flex items-center gap-3 mb-4">
+                <span className="text-xs text-slate-400">{totalDates} upload dates</span>
+                <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+                    placeholder="Filter symbol..."
+                    className="bg-slate-800 border border-slate-600 rounded px-3 py-1.5 text-sm text-white w-40" />
+                <div className="flex gap-1">
+                    {[{l:'All',v:1},{l:'2+ days',v:2},{l:'3+ days',v:3},{l:'5+ days',v:5}].map(f => (
+                        <button key={f.v} onClick={() => setMinDays(f.v)}
+                            className={`px-3 py-1.5 text-xs rounded font-medium
+                                ${minDays === f.v ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                            {f.l}
+                        </button>
+                    ))}
+                </div>
+                <span className="text-xs text-slate-500 ml-auto">{rows.length} symbols</span>
+            </div>
+
+            <div className="overflow-auto" style={{maxHeight: 'calc(100vh - 250px)'}}>
+                <table className="w-full text-sm border-collapse">
+                    <thead>
+                        <tr className="bg-slate-800 text-slate-400 text-xs uppercase">
+                            <th className="px-3 py-2 text-left cursor-pointer" onClick={() => handleSort('symbol')}>Symbol{sortIcon('symbol')}</th>
+                            <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('latest_price')}>Price{sortIcon('latest_price')}</th>
+                            <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('appearances')}>Days{sortIcon('appearances')}</th>
+                            <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('latest_cvr')}>Latest CVR{sortIcon('latest_cvr')}</th>
+                            <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('avg_cvr')}>Avg CVR{sortIcon('avg_cvr')}</th>
+                            <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('total_dollar_vol')}>Total $ Vol{sortIcon('total_dollar_vol')}</th>
+                            <th className="px-3 py-2 text-center">CVR Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map(s => {
+                            const maxCvr = Math.max(...s.cvr_trend, 1);
+                            return (
+                                <tr key={s.symbol} className="border-b border-slate-800 hover:bg-slate-800">
+                                    <td className="px-3 py-2 font-medium">
+                                        <a href={`/symbol?s=${s.symbol}`} className="text-blue-400 hover:underline">{s.symbol}</a>
+                                    </td>
+                                    <td className="px-3 py-2 text-right">${fmt(s.latest_price)}</td>
+                                    <td className="px-3 py-2 text-right">
+                                        <span className={s.appearances >= 3 ? 'text-green-400 font-bold' : 'text-slate-300'}>{s.appearances}</span>
+                                        <span className="text-slate-600">/{totalDates}</span>
+                                    </td>
+                                    <td className={`px-3 py-2 text-right ${cvrClass(s.latest_cvr)}`}>{fmt(s.latest_cvr, 1)}x</td>
+                                    <td className={`px-3 py-2 text-right ${cvrClass(s.avg_cvr)}`}>{fmt(s.avg_cvr, 1)}x</td>
+                                    <td className="px-3 py-2 text-right text-green-400">${fmtK(s.total_dollar_vol)}</td>
+                                    <td className="px-3 py-2">
+                                        <div className="flex items-end gap-px h-4 justify-center">
+                                            {s.cvr_trend.map((cvr, i) => (
+                                                <div key={i}
+                                                    className={`w-2 rounded-t ${cvr >= 10 ? 'bg-red-500' : cvr >= 5 ? 'bg-orange-500' : cvr >= 3 ? 'bg-yellow-500' : 'bg-slate-600'}`}
+                                                    style={{height: `${Math.max(2, (cvr / maxCvr) * 16)}px`}}
+                                                    title={`${s.history[i]?.date}: ${cvr}x`}
+                                                />
+                                            ))}
+                                        </div>
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+function App() {
+    const [dates, setDates] = React.useState([]);
+    const [selDate, setSelDate] = React.useState('');
+    const [data, setData] = React.useState(null);
+    const [loading, setLoading] = React.useState(true);
+    const [search, setSearch] = React.useState('');
+    const [cvrFilter, setCvrFilter] = React.useState(0);
+    const [sortCol, setSortCol] = React.useState('total_dollar_vol');
+    const [sortAsc, setSortAsc] = React.useState(false);
+    const [expanded, setExpanded] = React.useState({});
+    const [strikeData, setStrikeData] = React.useState({});
+    const [tab, setTab] = React.useState('daily');
+
+    React.useEffect(() => {
+        fetch(`${API}/api/etrade/dates`).then(r => r.json()).then(d => {
+            setDates(d.dates || []);
+            if (d.dates && d.dates.length > 0) {
+                setSelDate(d.dates[0]);
+            } else {
+                setLoading(false);
+            }
+        }).catch(() => setLoading(false));
+    }, []);
+
+    React.useEffect(() => {
+        if (!selDate) return;
+        setLoading(true);
+        fetch(`${API}/api/etrade/dashboard?date=${selDate}`).then(r => r.json()).then(d => {
+            setData(d);
+            setLoading(false);
+        }).catch(() => setLoading(false));
+    }, [selDate]);
+
+    const toggleExpand = (sym) => {
+        if (expanded[sym]) {
+            setExpanded(prev => ({...prev, [sym]: false}));
+            return;
+        }
+        setExpanded(prev => ({...prev, [sym]: true}));
+        if (!strikeData[sym]) {
+            fetch(`${API}/api/etrade/strikes?symbol=${sym}&date=${selDate}`).then(r => r.json()).then(d => {
+                setStrikeData(prev => ({...prev, [sym]: d.strikes}));
+            });
+        }
+    };
+
+    const handleSort = (col) => {
+        if (sortCol === col) setSortAsc(!sortAsc);
+        else { setSortCol(col); setSortAsc(false); }
+    };
+
+    let rows = data?.symbols || [];
+    if (search) rows = rows.filter(r => r.symbol.includes(search.toUpperCase()));
+    if (cvrFilter > 0) rows = rows.filter(r => (r.max_cvr || 0) >= cvrFilter);
+    rows = [...rows].sort((a, b) => {
+        const av = a[sortCol] || 0, bv = b[sortCol] || 0;
+        return sortAsc ? av - bv : bv - av;
+    });
+
+    const stats = data?.stats || {};
+    const sortIcon = (col) => sortCol === col ? (sortAsc ? ' \u25B2' : ' \u25BC') : '';
+
+    return (
+        <div className="flex">
+            <Sidebar active="/etrade" />
+            <div className="ml-52 flex-1 min-h-screen">
+                <div className="px-6 py-4">
+                    <div className="flex items-center gap-4 mb-4">
+                        <h1 className="text-2xl font-bold text-blue-400">E*Trade Activity</h1>
+                        <div className="flex gap-1 ml-4">
+                            <button onClick={() => setTab('daily')}
+                                className={`px-4 py-1.5 text-sm rounded font-medium ${tab === 'daily' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                                Daily
+                            </button>
+                            <button onClick={() => setTab('history')}
+                                className={`px-4 py-1.5 text-sm rounded font-medium ${tab === 'history' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                                History
+                            </button>
+                        </div>
+                    </div>
+
+                    {tab === 'history' && <HistoryView />}
+
+                    {tab === 'daily' && dates.length === 0 && !loading && (
+                        <div className="text-center py-20">
+                            <div className="text-4xl mb-4">📊</div>
+                            <h2 className="text-xl text-slate-300 mb-2">No E*Trade Data</h2>
+                            <p className="text-slate-500">Upload E*Trade CSV on the <a href="/upload" className="text-blue-400 hover:underline">Upload page</a></p>
+                        </div>
+                    )}
+
+                    {tab === 'daily' && dates.length > 0 && (
+                        <>
+                            {/* Stats bar */}
+                            <div className="grid grid-cols-6 gap-3 mb-4">
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">Date</div>
+                                    <select value={selDate} onChange={e => setSelDate(e.target.value)}
+                                        className="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-sm text-white mt-1 w-full">
+                                        {dates.map(d => <option key={d} value={d}>{d}</option>)}
+                                    </select>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">Symbols</div>
+                                    <div className="text-xl font-bold text-white">{stats.symbol_count || 0}</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">Total Volume</div>
+                                    <div className="text-xl font-bold text-white">{fmtK(stats.total_volume)}</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">Dollar Volume</div>
+                                    <div className="text-xl font-bold text-green-400">${fmtK(stats.total_dollar_volume)}</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">Avg CVR</div>
+                                    <div className={`text-xl font-bold ${cvrClass(stats.avg_cvr)}`}>{fmt(stats.avg_cvr, 1)}x</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">Top CVR</div>
+                                    <div className={`text-xl font-bold ${cvrClass(stats.top_cvr)}`}>{fmt(stats.top_cvr, 1)}x</div>
+                                </div>
+                            </div>
+
+                            {/* Filters */}
+                            <div className="flex items-center gap-3 mb-4">
+                                <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+                                    placeholder="Filter symbol..."
+                                    className="bg-slate-800 border border-slate-600 rounded px-3 py-1.5 text-sm text-white w-40" />
+                                <div className="flex gap-1">
+                                    {[{l:'All',v:0},{l:'3x+',v:3},{l:'5x+',v:5},{l:'10x+',v:10}].map(f => (
+                                        <button key={f.v} onClick={() => setCvrFilter(f.v)}
+                                            className={`px-3 py-1.5 text-xs rounded font-medium
+                                                ${cvrFilter === f.v ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                                            CVR {f.l}
+                                        </button>
+                                    ))}
+                                </div>
+                                <span className="text-xs text-slate-500 ml-auto">{rows.length} symbols</span>
+                            </div>
+
+                            {/* Table */}
+                            {loading ? (
+                                <div className="text-center py-10 text-slate-400">Loading...</div>
+                            ) : (
+                                <div className="overflow-auto" style={{maxHeight: 'calc(100vh - 250px)'}}>
+                                    <table className="w-full text-sm border-collapse">
+                                        <thead>
+                                            <tr className="bg-slate-800 text-slate-400 text-xs uppercase">
+                                                <th className="px-3 py-2 text-left cursor-pointer" onClick={() => handleSort('symbol')}>Symbol{sortIcon('symbol')}</th>
+                                                <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('last_price')}>Price{sortIcon('last_price')}</th>
+                                                <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('trades')}>Trades{sortIcon('trades')}</th>
+                                                <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('total_opt_vol')}>Opt Vol{sortIcon('total_opt_vol')}</th>
+                                                <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('total_dollar_vol')}>$ Vol{sortIcon('total_dollar_vol')}</th>
+                                                <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('max_cvr')}>Max CVR{sortIcon('max_cvr')}</th>
+                                                <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('calls')}>Calls{sortIcon('calls')}</th>
+                                                <th className="px-3 py-2 text-right cursor-pointer" onClick={() => handleSort('puts')}>Puts{sortIcon('puts')}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {rows.map(r => (
+                                                <React.Fragment key={r.symbol}>
+                                                    <tr className="border-b border-slate-800 cursor-pointer hover:bg-slate-800" onClick={() => toggleExpand(r.symbol)}>
+                                                        <td className="px-3 py-2 font-medium">
+                                                            <span className="text-xs text-slate-500 mr-1">{expanded[r.symbol] ? '\u25BC' : '\u25B6'}</span>
+                                                            <a href={`/symbol?s=${r.symbol}`} className="text-blue-400 hover:underline"
+                                                               onClick={e => e.stopPropagation()}>{r.symbol}</a>
+                                                        </td>
+                                                        <td className="px-3 py-2 text-right">${fmt(r.last_price, 2)}</td>
+                                                        <td className="px-3 py-2 text-right">{r.trades}</td>
+                                                        <td className="px-3 py-2 text-right">{fmtK(r.total_opt_vol)}</td>
+                                                        <td className="px-3 py-2 text-right text-green-400">${fmtK(r.total_dollar_vol)}</td>
+                                                        <td className={`px-3 py-2 text-right ${cvrClass(r.max_cvr)}`}>{fmt(r.max_cvr, 1)}x</td>
+                                                        <td className="px-3 py-2 text-right text-green-400">{r.calls}</td>
+                                                        <td className="px-3 py-2 text-right text-red-400">{r.puts}</td>
+                                                    </tr>
+                                                    {expanded[r.symbol] && <StrikeRow strikes={strikeData[r.symbol]} />}
+                                                </React.Fragment>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

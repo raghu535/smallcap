@@ -1,0 +1,36 @@
+<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<TITLE>Trading OS Bookmarks</TITLE>
+<H1>Trading OS</H1>
+
+<DL><p>
+
+    <DT><H3>📈 COMMAND</H3>
+    <DL><p>
+        <DT><A HREF="http://localhost:5500/market">Market Overview</A>
+        <DT><A HREF="http://localhost:5500/trades">Trades</A>
+        <DT><A HREF="http://localhost:5500/scorecard">Scorecard</A>
+        <DT><A HREF="http://localhost:5500/the7">Mega Cap Flow</A>
+        <DT><A HREF="http://localhost:5500/upload">Upload Data</A>
+    </DL><p>
+
+    <DT><H3>⚡ OPTIONS PRO</H3>
+    <DL><p>
+        <DT><A HREF="http://localhost:9000">Frontend UI</A>
+        <DT><A HREF="http://localhost:9080/app">Main App</A>
+        <DT><A HREF="http://localhost:9080/dashboard">Dashboard</A>
+        <DT><A HREF="http://localhost:9080/trades">Trades</A>
+        <DT><A HREF="http://localhost:9080/daytrades">Day Trades</A>
+        <DT><A HREF="http://localhost:9080/etrade">E*Trade View</A>
+    </DL><p>
+
+    <DT><H3>🚀 OPPORTUNITY</H3>
+    <DL><p>
+        <DT><A HREF="http://localhost:8888">SmallCap Main</A>
+        <DT><A HREF="http://localhost:8888/trades">SmallCap Trades</A>
+        <DT><A HREF="http://localhost:8888/daytrades">SmallCap Daytrades</A>
+        <DT><A HREF="http://localhost:8888/simulations">Simulations</A>
+        <DT><A HREF="http://localhost:5000">Antigravity Dashboard</A>
+    </DL><p>
+
+</DL><p>

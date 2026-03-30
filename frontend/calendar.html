@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small-Cap Expiry Calendar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 1rem; text-align: center; }
+        .expiry-card { background: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; padding: 1.25rem; transition: border-color 0.2s; }
+        .expiry-card:hover { border-color: #475569; }
+        .expiry-imminent { border-left: 3px solid #ef4444; }
+        .expiry-soon { border-left: 3px solid #f59e0b; }
+        .expiry-normal { border-left: 3px solid #334155; }
+        .source-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+        .sym-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+        .sym-chip:hover { transform: translateY(-1px); filter: brightness(1.2); }
+        .sym-bullish { background: #065f46; color: #6ee7b7; }
+        .sym-bearish { background: #7f1d1d; color: #fca5a5; }
+        .sym-mixed { background: #1e3a5f; color: #93c5fd; }
+        .sym-et { background: #78350f; color: #fde68a; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const API = 'http://localhost:9180';
+
+function fmtK(v) {
+    if (!v) return '$0';
+    if (Math.abs(v) >= 1e9) return '$'+(v/1e9).toFixed(1)+'B';
+    if (Math.abs(v) >= 1e6) return '$'+(v/1e6).toFixed(1)+'M';
+    if (Math.abs(v) >= 1e3) return '$'+(v/1e3).toFixed(1)+'K';
+    return '$'+v.toFixed(0);
+}
+
+function Sidebar({active}) {
+    const [collapsed, setCollapsed] = React.useState(false);
+    const w = collapsed ? 'w-14' : 'w-52';
+    const sections = [
+        { label: 'Trade', items: [
+            { name: 'Scanner', href: '/', icon: '\u{1F50D}' },
+            { name: 'Day Trades', href: '/daytrades', icon: '\u26A1' },
+            { name: 'Swing Trades', href: '/trades', icon: '\u{1F4C8}' },
+            { name: 'Flow', href: '/flow', icon: '\u{1F30A}' },
+        ]},
+        { label: 'Data', items: [
+            { name: 'Symbol', href: '/symbol', icon: '\u{1F3AF}' },
+            { name: 'E*Trade', href: '/etrade', icon: '\u{1F4CA}' },
+            { name: 'Calendar', href: '/calendar', icon: '\u{1F4C5}' },
+            { name: 'Upload', href: '/upload', icon: '\u{2B06}' },
+            { name: 'Simulations', href: '/simulations', icon: '\u{1F9EA}' },
+        ]},
+    ];
+    return (
+        <div className={`fixed top-0 left-0 h-full ${w} bg-slate-900 border-r border-slate-700 flex flex-col transition-all duration-200 z-50`}>
+            <div className="flex items-center justify-between px-3 py-4 border-b border-slate-700">
+                {!collapsed && <span className="text-blue-400 font-bold text-sm">Small-Cap Platform</span>}
+                <button onClick={() => setCollapsed(!collapsed)} className="text-slate-400 hover:text-white text-lg">
+                    {collapsed ? '\u{25B6}' : '\u{25C0}'}
+                </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-2">
+                {sections.map(sec => (
+                    <div key={sec.label} className="mb-2">
+                        {!collapsed && <div className="px-4 py-1 text-xs text-slate-500 uppercase tracking-wider">{sec.label}</div>}
+                        {sec.items.map(item => {
+                            const isActive = active === item.href;
+                            return (
+                                <a key={item.href} href={item.href}
+                                   className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors
+                                       ${isActive ? 'bg-slate-800 text-blue-400 border-r-2 border-blue-400' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
+                                    <span className="text-base">{item.icon}</span>
+                                    {!collapsed && <span>{item.name}</span>}
+                                </a>
+                            );
+                        })}
+                    </div>
+                ))}
+            </nav>
+        </div>
+    );
+}
+
+function SymChip({sym, onClick}) {
+    const uw = sym.uw;
+    const et = sym.et;
+    let cls = 'sym-mixed';
+    let label = sym.symbol;
+    let sub = '';
+
+    if (uw && !et) {
+        // UW only - color by bias
+        if (uw.bullish > uw.bearish) cls = 'sym-bullish';
+        else if (uw.bearish > uw.bullish) cls = 'sym-bearish';
+        sub = fmtK(uw.total_premium);
+    } else if (et && !uw) {
+        cls = 'sym-et';
+        sub = fmtK(et.total_dollar_vol);
+    } else if (uw && et) {
+        if (uw.bullish > uw.bearish) cls = 'sym-bullish';
+        else if (uw.bearish > uw.bullish) cls = 'sym-bearish';
+        sub = fmtK(uw.total_premium + et.total_dollar_vol);
+    }
+
+    return (
+        <a href={`/symbol?s=${sym.symbol}`} className={`sym-chip ${cls}`}
+           title={`${sym.symbol}: UW ${uw ? uw.trades + ' trades, ' + fmtK(uw.total_premium) : 'none'} | ET ${et ? et.trades + ' trades, ' + fmtK(et.total_dollar_vol) : 'none'}`}>
+            {sym.has_uw && <span className="source-dot" style={{background:'#60a5fa'}} />}
+            {sym.has_et && <span className="source-dot" style={{background:'#f59e0b'}} />}
+            {label}
+            <span className="opacity-70 text-xs font-normal">{sub}</span>
+        </a>
+    );
+}
+
+function ExpiryCard({entry}) {
+    const [expanded, setExpanded] = React.useState(false);
+    const urgency = entry.dte <= 2 ? 'expiry-imminent' : entry.dte <= 7 ? 'expiry-soon' : 'expiry-normal';
+    const totalValue = (entry.uw_total_premium || 0) + (entry.et_total_dollar_vol || 0);
+
+    // Day of week label
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    let dayLabel = '';
+    try {
+        const d = new Date(entry.expiry + 'T12:00:00');
+        dayLabel = dayNames[d.getDay()];
+    } catch(e) {}
+
+    const visibleSyms = expanded ? entry.symbols : entry.symbols.slice(0, 8);
+    const hiddenCount = expanded ? 0 : Math.max(0, entry.symbols.length - 8) + (entry.overflow || 0);
+
+    // Count UW vs ET symbols
+    const uwCount = entry.symbols.filter(s => s.has_uw).length;
+    const etCount = entry.symbols.filter(s => s.has_et).length;
+
+    return (
+        <div className={`expiry-card ${urgency}`}>
+            {/* Header row */}
+            <div className="flex items-center gap-4 mb-3">
+                <div>
+                    <div className="text-lg font-bold text-white">{entry.expiry}</div>
+                    <div className="text-xs text-slate-400">{dayLabel} &middot; {entry.dte}d away</div>
+                </div>
+                <div className="flex gap-4 ml-auto text-right">
+                    {entry.uw_total_premium > 0 && (
+                        <div>
+                            <div className="text-xs text-slate-400 flex items-center gap-1 justify-end">
+                                <span className="source-dot" style={{background:'#60a5fa'}} /> UW Premium
+                            </div>
+                            <div className="text-sm font-bold text-blue-400">{fmtK(entry.uw_total_premium)}</div>
+                        </div>
+                    )}
+                    {entry.et_total_dollar_vol > 0 && (
+                        <div>
+                            <div className="text-xs text-slate-400 flex items-center gap-1 justify-end">
+                                <span className="source-dot" style={{background:'#f59e0b'}} /> ET $ Vol
+                            </div>
+                            <div className="text-sm font-bold text-yellow-400">{fmtK(entry.et_total_dollar_vol)}</div>
+                        </div>
+                    )}
+                    <div>
+                        <div className="text-xs text-slate-400">Symbols</div>
+                        <div className="text-sm font-bold text-white">{entry.symbol_count}</div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Symbol chips */}
+            <div className="flex flex-wrap gap-1.5">
+                {visibleSyms.map(s => <SymChip key={s.symbol} sym={s} />)}
+                {hiddenCount > 0 && (
+                    <button onClick={() => setExpanded(true)}
+                        className="sym-chip bg-slate-700 text-slate-300 hover:bg-slate-600">
+                        +{hiddenCount} more
+                    </button>
+                )}
+                {expanded && entry.symbols.length > 8 && (
+                    <button onClick={() => setExpanded(false)}
+                        className="sym-chip bg-slate-700 text-slate-300 hover:bg-slate-600">
+                        show less
+                    </button>
+                )}
+            </div>
+
+            {/* Source breakdown */}
+            <div className="flex gap-4 mt-2 text-xs text-slate-500">
+                {uwCount > 0 && <span><span className="source-dot mr-1" style={{background:'#60a5fa'}} />{uwCount} whale</span>}
+                {etCount > 0 && <span><span className="source-dot mr-1" style={{background:'#f59e0b'}} />{etCount} E*Trade</span>}
+            </div>
+        </div>
+    );
+}
+
+function App() {
+    const [data, setData] = React.useState(null);
+    const [loading, setLoading] = React.useState(true);
+    const [filter, setFilter] = React.useState('all'); // all, week, month
+    const [sourceFilter, setSourceFilter] = React.useState('all'); // all, uw, et, both
+
+    React.useEffect(() => {
+        fetch(`${API}/api/expiry-calendar`).then(r => r.json()).then(d => {
+            setData(d);
+            setLoading(false);
+        }).catch(() => setLoading(false));
+    }, []);
+
+    let calendar = data?.calendar || [];
+
+    // Time filter
+    if (filter === 'week') calendar = calendar.filter(e => e.dte <= 7);
+    else if (filter === 'month') calendar = calendar.filter(e => e.dte <= 30);
+
+    // Source filter
+    if (sourceFilter === 'uw') calendar = calendar.filter(e => e.uw_total_premium > 0);
+    else if (sourceFilter === 'et') calendar = calendar.filter(e => e.et_total_dollar_vol > 0);
+    else if (sourceFilter === 'both') calendar = calendar.filter(e => e.uw_total_premium > 0 && e.et_total_dollar_vol > 0);
+
+    // Stats
+    const totalExpiries = calendar.length;
+    const totalSymbols = calendar.reduce((a, e) => a + e.symbol_count, 0);
+    const totalUwPrem = calendar.reduce((a, e) => a + (e.uw_total_premium || 0), 0);
+    const totalEtVol = calendar.reduce((a, e) => a + (e.et_total_dollar_vol || 0), 0);
+    const imminentCount = calendar.filter(e => e.dte <= 3).length;
+
+    return (
+        <div className="flex">
+            <Sidebar active="/calendar" />
+            <div className="ml-52 flex-1 min-h-screen">
+                <div className="px-6 py-4">
+                    <div className="flex items-center gap-4 mb-4">
+                        <h1 className="text-2xl font-bold text-blue-400">Expiry Calendar</h1>
+                        <span className="text-sm text-slate-400">Upcoming expiry dates with significant whale positioning</span>
+                    </div>
+
+                    {/* Strategy tip */}
+                    <div className="bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 mb-4 text-sm text-slate-400">
+                        <span className="text-blue-400 font-medium">Strategy:</span> Buy when whales load calls, exit 2-3 days before expiry.
+                        <span className="ml-3 source-dot" style={{background:'#60a5fa'}} /> = Unusual Whales
+                        <span className="ml-2 source-dot" style={{background:'#f59e0b'}} /> = E*Trade
+                    </div>
+
+                    {loading && <div className="text-center py-20 text-slate-400">Loading expiry data...</div>}
+
+                    {!loading && calendar.length === 0 && (data?.calendar || []).length === 0 && (
+                        <div className="text-center py-20">
+                            <div className="text-5xl mb-4">📅</div>
+                            <h2 className="text-xl text-slate-300 mb-2">No Upcoming Expiries</h2>
+                            <p className="text-slate-500">Upload Unusual Whales or E*Trade data on the <a href="/upload" className="text-blue-400 hover:underline">Upload page</a></p>
+                        </div>
+                    )}
+
+                    {!loading && (data?.calendar || []).length > 0 && (
+                        <>
+                            {/* Stats bar */}
+                            <div className="grid grid-cols-5 gap-3 mb-4">
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">Expiry Dates</div>
+                                    <div className="text-xl font-bold text-white">{totalExpiries}</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">Total Symbols</div>
+                                    <div className="text-xl font-bold text-white">{totalSymbols}</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">UW Premium</div>
+                                    <div className="text-xl font-bold text-blue-400">{fmtK(totalUwPrem)}</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">ET $ Volume</div>
+                                    <div className="text-xl font-bold text-yellow-400">{fmtK(totalEtVol)}</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="text-xs text-slate-400">Imminent (3d)</div>
+                                    <div className={`text-xl font-bold ${imminentCount > 0 ? 'text-red-400' : 'text-slate-400'}`}>{imminentCount}</div>
+                                </div>
+                            </div>
+
+                            {/* Filters */}
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="flex gap-1">
+                                    {[{l:'All Dates',v:'all'},{l:'This Week',v:'week'},{l:'This Month',v:'month'}].map(f => (
+                                        <button key={f.v} onClick={() => setFilter(f.v)}
+                                            className={`px-3 py-1.5 text-xs rounded font-medium
+                                                ${filter === f.v ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                                            {f.l}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="w-px h-5 bg-slate-600" />
+                                <div className="flex gap-1">
+                                    {[{l:'All Sources',v:'all'},{l:'UW Only',v:'uw'},{l:'ET Only',v:'et'},{l:'Both',v:'both'}].map(f => (
+                                        <button key={f.v} onClick={() => setSourceFilter(f.v)}
+                                            className={`px-3 py-1.5 text-xs rounded font-medium
+                                                ${sourceFilter === f.v ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                                            {f.l}
+                                        </button>
+                                    ))}
+                                </div>
+                                <span className="text-xs text-slate-500 ml-auto">{calendar.length} expiry dates</span>
+                            </div>
+
+                            {/* Calendar cards */}
+                            <div className="flex flex-col gap-3">
+                                {calendar.map(entry => (
+                                    <ExpiryCard key={entry.expiry} entry={entry} />
+                                ))}
+                            </div>
+
+                            {calendar.length === 0 && (
+                                <div className="text-center py-10 text-slate-500">No expiries match current filters.</div>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

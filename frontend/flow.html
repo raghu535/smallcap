@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small-Cap Flow Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .signal-badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; margin: 1px; }
+        .tag-green { background: #065f46; color: #6ee7b7; }
+        .tag-yellow { background: #713f12; color: #fde047; }
+        .tag-red { background: #7f1d1d; color: #fca5a5; }
+        .tag-blue { background: #1e3a5f; color: #93c5fd; }
+        .tag-purple { background: #4c1d95; color: #c4b5fd; }
+        .tag-orange { background: #92400e; color: #fdba74; }
+        .tag-bomb { background: #991b1b; color: #fca5a5; animation: pulse-bomb 1.5s infinite; }
+        .tag-jackpot { background: #78350f; color: #fbbf24; border: 1px solid #f59e0b; }
+        @keyframes pulse-bomb { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 1rem; }
+        .tab-active { border-bottom: 2px solid #60a5fa; color: #60a5fa; }
+        .tab-inactive { color: #94a3b8; }
+        tr:hover { background: #1e293b; }
+        .sev-HIGH { background: #7f1d1d; color: #fca5a5; animation: pulse-bomb 1.5s infinite; }
+        .sev-MED { background: #713f12; color: #fde047; }
+        .dir-long-hi { color: #4ade80; font-weight: bold; }
+        .dir-long-med { color: #86efac; }
+        .dir-long-low { color: #86efac; opacity: 0.7; }
+        .dir-short-hi { color: #ef4444; font-weight: bold; }
+        .dir-short-med { color: #f87171; }
+        .dir-short-low { color: #f87171; opacity: 0.7; }
+        .dir-neutral { color: #64748b; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const API = 'http://localhost:9180';
+
+function fmt(v, dec=2) {
+    if (v === null || v === undefined) return '-';
+    return typeof v === 'number' ? v.toFixed(dec) : v;
+}
+function fmtK(v) {
+    if (!v) return '-';
+    if (Math.abs(v) >= 1e6) return (v/1e6).toFixed(1)+'M';
+    if (Math.abs(v) >= 1e3) return (v/1e3).toFixed(1)+'K';
+    return v.toFixed(0);
+}
+function fmtPct(v) { return v !== null && v !== undefined ? v.toFixed(1) + '%' : '-'; }
+
+function Sidebar({active}) {
+    const [collapsed, setCollapsed] = React.useState(false);
+    const w = collapsed ? 'w-14' : 'w-52';
+    const sections = [
+        { label: 'Trade', items: [
+            { name: 'Scanner', href: '/', icon: '\u{1F50D}' },
+            { name: 'Day Trades', href: '/daytrades', icon: '\u26A1' },
+            { name: 'Swing Trades', href: '/trades', icon: '\u{1F4C8}' },
+            { name: 'Flow', href: '/flow', icon: '\u{1F30A}' },
+        ]},
+        { label: 'Data', items: [
+            { name: 'Symbol', href: '/symbol', icon: '\u{1F3AF}' },
+            { name: 'E*Trade', href: '/etrade', icon: '\u{1F4CA}' },
+            { name: 'Calendar', href: '/calendar', icon: '\u{1F4C5}' },
+            { name: 'Upload', href: '/upload', icon: '\u{2B06}' },
+            { name: 'Simulations', href: '/simulations', icon: '\u{1F9EA}' },
+        ]},
+    ];
+    return (
+        <div className={`fixed top-0 left-0 h-full ${w} bg-slate-900 border-r border-slate-700 flex flex-col transition-all duration-200 z-50`}>
+            <div className="flex items-center justify-between px-3 py-4 border-b border-slate-700">
+                {!collapsed && <span className="text-blue-400 font-bold text-sm">Small-Cap Platform</span>}
+                <button onClick={() => setCollapsed(!collapsed)} className="text-slate-400 hover:text-white text-lg">
+                    {collapsed ? '\u{25B6}' : '\u{25C0}'}
+                </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-2">
+                {sections.map(sec => (
+                    <div key={sec.label} className="mb-2">
+                        {!collapsed && <div className="px-4 py-1 text-xs text-slate-500 uppercase tracking-wider">{sec.label}</div>}
+                        {sec.items.map(item => {
+                            const isActive = active === item.href;
+                            return (
+                                <a key={item.href} href={item.href}
+                                   className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors
+                                       ${isActive ? 'bg-slate-800 text-blue-400 border-r-2 border-blue-400' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
+                                    <span className="text-base">{item.icon}</span>
+                                    {!collapsed && <span>{item.name}</span>}
+                                </a>
+                            );
+                        })}
+                    </div>
+                ))}
+            </nav>
+        </div>
+    );
+}
+
+function DateNavigator({dates, selectedDate, onDateChange}) {
+    const idx = dates.indexOf(selectedDate);
+    const canPrev = idx < dates.length - 1;
+    const canNext = idx > 0;
+    return (
+        <div className="flex items-center gap-2">
+            <button onClick={() => canPrev && onDateChange(dates[idx + 1])}
+                disabled={!canPrev}
+                className={`px-2 py-1 rounded text-sm ${canPrev ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}`}>
+                &larr;
+            </button>
+            <select value={selectedDate} onChange={e => onDateChange(e.target.value)}
+                className="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-sm text-white">
+                {dates.map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
+            <button onClick={() => canNext && onDateChange(dates[idx - 1])}
+                disabled={!canNext}
+                className={`px-2 py-1 rounded text-sm ${canNext ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}`}>
+                &rarr;
+            </button>
+        </div>
+    );
+}
+
+const FLAG_COLORS = {
+    PI_FLIP: 'tag-red', PREM_SURGE: 'tag-orange', DELTA_SPIKE: 'tag-blue',
+    VOL_EXPLOSION: 'tag-orange', WHALE_SURGE: 'tag-yellow', WHALE_EXIT: 'tag-red',
+    SENTIMENT_FLIP: 'tag-purple', SCORE_JUMP: 'tag-yellow',
+};
+
+function FlagBadge({flag}) {
+    return <span className={`signal-badge ${FLAG_COLORS[flag] || 'tag-blue'}`}>{flag.replace(/_/g, ' ')}</span>;
+}
+
+function DiffCell({now, then, format, invert}) {
+    if (now === undefined || now === null) return <td className="px-2 py-1 text-slate-500">-</td>;
+    const diff = now - (then || 0);
+    const improving = invert ? diff < 0 : diff > 0;
+    const color = Math.abs(diff) < 0.001 ? 'text-slate-400' : improving ? 'text-green-400' : 'text-red-400';
+    const fmtFn = format === 'pct' ? fmtPct : format === 'k' ? fmtK : (v) => fmt(v);
+    return (
+        <td className="px-2 py-1 text-xs">
+            <span className="text-slate-400">{fmtFn(then)}</span>
+            <span className="text-slate-600 mx-1">&rarr;</span>
+            <span className={color}>{fmtFn(now)}</span>
+        </td>
+    );
+}
+
+function DirBadge({dir}) {
+    const cls = dir === 'L!' ? 'dir-long-hi' : dir === 'L' ? 'dir-long-med' : dir === 'l' ? 'dir-long-low'
+        : dir === 'S!' ? 'dir-short-hi' : dir === 'S' ? 'dir-short-med' : dir === 's' ? 'dir-short-low'
+        : 'dir-neutral';
+    return <span className={`text-xs font-mono ${cls}`}>{dir}</span>;
+}
+
+// ============ TAB 1: WHAT'S NEW ============
+function WhatsNewTab({date}) {
+    const [data, setData] = React.useState(null);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        setLoading(true);
+        fetch(`${API}/api/flow/whatsnew?upload_date=${date}`).then(r => r.json()).then(d => {
+            setData(d); setLoading(false);
+        }).catch(() => setLoading(false));
+    }, [date]);
+
+    if (loading) return <div className="text-slate-400 py-8 text-center">Loading changes...</div>;
+    if (!data?.items?.length) return <div className="text-slate-500 py-8 text-center">No meaningful changes for {date}</div>;
+
+    return (
+        <div className="overflow-x-auto">
+            <div className="text-xs text-slate-400 mb-2">{data.count} symbols with changes on {data.date}</div>
+            <table className="w-full text-xs">
+                <thead>
+                    <tr className="text-left text-slate-500 border-b border-slate-700">
+                        <th className="px-2 py-1">Symbol</th>
+                        <th className="px-2 py-1">Price</th>
+                        <th className="px-2 py-1">Flags</th>
+                        <th className="px-2 py-1">PI (Y&rarr;T)</th>
+                        <th className="px-2 py-1">DC (Y&rarr;T)</th>
+                        <th className="px-2 py-1">Score (Y&rarr;T)</th>
+                        <th className="px-2 py-1">Whales (Y&rarr;T)</th>
+                        <th className="px-2 py-1">Bull% (Y&rarr;T)</th>
+                        <th className="px-2 py-1">Vol (Y&rarr;T)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {data.items.map(item => (
+                        <tr key={item.symbol} className="border-b border-slate-800 hover:bg-slate-800">
+                            <td className="px-2 py-1 font-bold text-blue-400">
+                                <a href={`/symbol?s=${item.symbol}`}>{item.symbol}</a>
+                            </td>
+                            <td className="px-2 py-1">${fmt(item.price)}</td>
+                            <td className="px-2 py-1">{item.flags.map(f => <FlagBadge key={f} flag={f} />)}</td>
+                            <DiffCell now={item.today.pi} then={item.yesterday.pi} />
+                            <DiffCell now={item.today.dc} then={item.yesterday.dc} />
+                            <DiffCell now={item.today.score} then={item.yesterday.score} invert />
+                            <DiffCell now={item.today.whales} then={item.yesterday.whales} />
+                            <DiffCell now={item.today.bull_pct} then={item.yesterday.bull_pct} format="pct" />
+                            <DiffCell now={item.today.vol} then={item.yesterday.vol} />
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+// ============ TAB 2: DEEP VIEW ============
+function DeepViewTab({date}) {
+    const [symbol, setSymbol] = React.useState('');
+    const [data, setData] = React.useState(null);
+    const [loading, setLoading] = React.useState(false);
+    const [showHistory, setShowHistory] = React.useState(false);
+
+    const search = () => {
+        const sym = symbol.trim().toUpperCase();
+        if (!sym) return;
+        setLoading(true);
+        fetch(`${API}/api/flow/deep/${sym}?upload_date=${date}`).then(r => r.json()).then(d => {
+            setData(d); setLoading(false);
+        }).catch(() => setLoading(false));
+    };
+
+    const onKey = (e) => { if (e.key === 'Enter') search(); };
+
+    const TFGrid = ({title, metric}) => {
+        if (!data?.timeframes) return null;
+        const tfs = Object.entries(data.timeframes).filter(([,v]) => v !== null);
+        if (!tfs.length) return null;
+        return (
+            <div className="stat-card">
+                <div className="text-xs text-slate-400 font-bold mb-2">{title}</div>
+                <div className="grid grid-cols-6 gap-1 text-xs text-center">
+                    {tfs.map(([label, vals]) => {
+                        const m = vals[metric];
+                        if (!m) return <div key={label} className="text-slate-600">-</div>;
+                        const diff = m.now - m.then;
+                        const color = Math.abs(diff) < 0.001 ? 'text-slate-400' : diff > 0 ? 'text-green-400' : 'text-red-400';
+                        return (
+                            <div key={label}>
+                                <div className="text-slate-500 font-medium">{label}</div>
+                                <div className={color}>{fmt(m.now)} <span className="text-slate-600 text-[0.6rem]">({diff > 0 ? '+' : ''}{fmt(diff)})</span></div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        );
+    };
+
+    return (
+        <div>
+            <div className="flex items-center gap-2 mb-4">
+                <input value={symbol} onChange={e => setSymbol(e.target.value.toUpperCase())} onKeyDown={onKey}
+                    placeholder="Enter symbol..."
+                    className="bg-slate-900 border border-slate-600 rounded px-3 py-1.5 text-sm text-white w-40" />
+                <button onClick={search} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded text-sm">Search</button>
+            </div>
+
+            {loading && <div className="text-slate-400 py-4">Loading...</div>}
+
+            {data && !loading && (
+                <div>
+                    <h3 className="text-lg font-bold text-blue-400 mb-3">{data.symbol}</h3>
+
+                    {/* Multi-TF Grids 2x2 */}
+                    <div className="grid grid-cols-2 gap-3 mb-4">
+                        <TFGrid title="Net Premium" metric="net_prem" />
+                        <TFGrid title="Premium Imbalance (PI)" metric="pi" />
+                        <TFGrid title="Delta Conviction (DC)" metric="dc" />
+                        <TFGrid title="Price" metric="price" />
+                    </div>
+
+                    {/* Whale Trades */}
+                    {data.whale_trades?.length > 0 && (
+                        <div className="stat-card mb-4">
+                            <div className="text-xs text-slate-400 font-bold mb-2">WHALE TRADES ({data.whale_trades.length})</div>
+                            <table className="w-full text-xs">
+                                <thead><tr className="text-slate-500 border-b border-slate-700">
+                                    <th className="px-2 py-1 text-left">Side</th>
+                                    <th className="px-2 py-1">Strike</th>
+                                    <th className="px-2 py-1">Type</th>
+                                    <th className="px-2 py-1">Expiry</th>
+                                    <th className="px-2 py-1">DTE</th>
+                                    <th className="px-2 py-1">Premium</th>
+                                    <th className="px-2 py-1">Volume</th>
+                                </tr></thead>
+                                <tbody>
+                                    {data.whale_trades.map((w, i) => (
+                                        <tr key={i} className="border-b border-slate-800">
+                                            <td className={`px-2 py-1 font-bold ${w.side === 'bullish' ? 'text-green-400' : w.side === 'bearish' ? 'text-red-400' : 'text-slate-400'}`}>
+                                                {w.side}
+                                            </td>
+                                            <td className="px-2 py-1 text-center">{w.strike}</td>
+                                            <td className="px-2 py-1 text-center">{w.type}</td>
+                                            <td className="px-2 py-1 text-center">{w.expiry}</td>
+                                            <td className="px-2 py-1 text-center">{w.dte}</td>
+                                            <td className="px-2 py-1 text-center">{fmtK(w.premium)}</td>
+                                            <td className="px-2 py-1 text-center">{fmtK(w.volume)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {/* ET Hot Strikes */}
+                    {data.et_strikes?.length > 0 && (
+                        <div className="stat-card mb-4">
+                            <div className="text-xs text-slate-400 font-bold mb-2">E*TRADE STRIKES ({data.et_strikes.length})</div>
+                            <table className="w-full text-xs">
+                                <thead><tr className="text-slate-500 border-b border-slate-700">
+                                    <th className="px-2 py-1">Strike</th>
+                                    <th className="px-2 py-1">Type</th>
+                                    <th className="px-2 py-1">Expiry</th>
+                                    <th className="px-2 py-1">Bid</th>
+                                    <th className="px-2 py-1">Ask</th>
+                                    <th className="px-2 py-1">Volume</th>
+                                    <th className="px-2 py-1">$ Vol</th>
+                                </tr></thead>
+                                <tbody>
+                                    {data.et_strikes.map((e, i) => (
+                                        <tr key={i} className="border-b border-slate-800">
+                                            <td className="px-2 py-1 text-center">{e.strike}</td>
+                                            <td className="px-2 py-1 text-center">{e.type}</td>
+                                            <td className="px-2 py-1 text-center">{e.expiry}</td>
+                                            <td className="px-2 py-1 text-center">{fmt(e.bid)}</td>
+                                            <td className="px-2 py-1 text-center">{fmt(e.ask)}</td>
+                                            <td className="px-2 py-1 text-center">{fmtK(e.volume)}</td>
+                                            <td className="px-2 py-1 text-center">{fmtK(e.dollar_volume)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {/* Recent Anomalies */}
+                    {data.recent_anomalies?.length > 0 && (
+                        <div className="stat-card mb-4">
+                            <div className="text-xs text-slate-400 font-bold mb-2">RECENT ANOMALIES</div>
+                            {data.recent_anomalies.map((a, i) => (
+                                <div key={i} className="flex items-center gap-2 py-1 border-b border-slate-800">
+                                    <span className="text-xs text-slate-500 w-20">{a.date}</span>
+                                    {a.flags.map(f => <FlagBadge key={f} flag={f} />)}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* 30-Day Raw History */}
+                    <div className="stat-card">
+                        <div className="flex items-center justify-between mb-2">
+                            <div className="text-xs text-slate-400 font-bold">30-DAY HISTORY ({data.history?.length || 0} rows)</div>
+                            <button onClick={() => setShowHistory(!showHistory)}
+                                className="text-xs text-blue-400 hover:text-blue-300">
+                                {showHistory ? 'Hide' : 'Show'}
+                            </button>
+                        </div>
+                        {showHistory && data.history?.length > 0 && (
+                            <div className="overflow-x-auto max-h-96 overflow-y-auto">
+                                <table className="w-full text-xs">
+                                    <thead className="sticky top-0 bg-slate-800"><tr className="text-slate-500">
+                                        <th className="px-1 py-1">Date</th>
+                                        <th className="px-1 py-1">Price</th>
+                                        <th className="px-1 py-1">%Chg</th>
+                                        <th className="px-1 py-1">PI</th>
+                                        <th className="px-1 py-1">DC</th>
+                                        <th className="px-1 py-1">Vol</th>
+                                        <th className="px-1 py-1">Score</th>
+                                        <th className="px-1 py-1">Whales</th>
+                                        <th className="px-1 py-1">Bull%</th>
+                                        <th className="px-1 py-1">CallPrem</th>
+                                        <th className="px-1 py-1">PutPrem</th>
+                                        <th className="px-1 py-1">S2%</th>
+                                    </tr></thead>
+                                    <tbody>
+                                        {data.history.map((h, i) => (
+                                            <tr key={i} className="border-b border-slate-800">
+                                                <td className="px-1 py-1 text-slate-400">{h.upload_date}</td>
+                                                <td className="px-1 py-1">${fmt(h.price)}</td>
+                                                <td className={`px-1 py-1 ${(h.pct_change||0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>{fmtPct(h.pct_change)}</td>
+                                                <td className={`px-1 py-1 ${(h.premium_imbalance||0) > 0 ? 'text-green-400' : 'text-red-400'}`}>{fmt(h.premium_imbalance)}</td>
+                                                <td className="px-1 py-1">{fmt(h.delta_conviction)}</td>
+                                                <td className="px-1 py-1">{fmt(h.volume_spike, 1)}</td>
+                                                <td className="px-1 py-1">{fmt(h.combined_score, 0)}</td>
+                                                <td className="px-1 py-1">{h.uw_whale_count || 0}</td>
+                                                <td className="px-1 py-1">{fmtPct(h.uw_bullish_pct)}</td>
+                                                <td className="px-1 py-1">{fmtK(h.mc_call_premium)}</td>
+                                                <td className="px-1 py-1">{fmtK(h.mc_put_premium)}</td>
+                                                <td className="px-1 py-1">{fmtPct(h.sigma2_pct_change)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ============ TAB 3: ALL STOCKS ============
+function AllStocksTab({date}) {
+    const [data, setData] = React.useState(null);
+    const [loading, setLoading] = React.useState(true);
+    const [sortCol, setSortCol] = React.useState('combined_score');
+    const [sortAsc, setSortAsc] = React.useState(false);
+    const [filter, setFilter] = React.useState('');
+    const [expandedSym, setExpandedSym] = React.useState(null);
+    const [deepData, setDeepData] = React.useState({});
+
+    React.useEffect(() => {
+        setLoading(true);
+        fetch(`${API}/api/flow/all?upload_date=${date}`).then(r => r.json()).then(d => {
+            setData(d); setLoading(false);
+        }).catch(() => setLoading(false));
+    }, [date]);
+
+    const handleSort = (col) => {
+        if (sortCol === col) setSortAsc(!sortAsc);
+        else { setSortCol(col); setSortAsc(false); }
+    };
+    const sortIcon = (col) => sortCol === col ? (sortAsc ? ' \u25B2' : ' \u25BC') : '';
+
+    const toggleExpand = (sym) => {
+        if (expandedSym === sym) { setExpandedSym(null); return; }
+        setExpandedSym(sym);
+        if (!deepData[sym]) {
+            fetch(`${API}/api/flow/deep/${sym}?upload_date=${date}`).then(r => r.json()).then(d => {
+                setDeepData(prev => ({...prev, [sym]: d}));
+            });
+        }
+    };
+
+    if (loading) return <div className="text-slate-400 py-8 text-center">Loading all stocks...</div>;
+    if (!data?.items?.length) return <div className="text-slate-500 py-8 text-center">No data for {date}</div>;
+
+    const TF_KEYS = ['1D','3D','5D','10D','1M','3M','YTD'];
+
+    let items = [...data.items];
+    if (filter) items = items.filter(i => i.symbol.includes(filter.toUpperCase()));
+    items.sort((a, b) => {
+        let av = a[sortCol], bv = b[sortCol];
+        if (sortCol === 'symbol') return sortAsc ? (av||'').localeCompare(bv||'') : (bv||'').localeCompare(av||'');
+        av = av || 0; bv = bv || 0;
+        return sortAsc ? av - bv : bv - av;
+    });
+
+    return (
+        <div>
+            <div className="flex items-center gap-3 mb-3">
+                <input value={filter} onChange={e => setFilter(e.target.value)}
+                    placeholder="Filter symbol..."
+                    className="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-sm text-white w-32" />
+                <span className="text-xs text-slate-400">{items.length} stocks</span>
+            </div>
+            <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                    <thead>
+                        <tr className="text-left text-slate-500 border-b border-slate-700 cursor-pointer select-none">
+                            <th className="px-1 py-1" onClick={() => handleSort('symbol')}>Sym{sortIcon('symbol')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('price')}>Price{sortIcon('price')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('pct_change')}>%Chg{sortIcon('pct_change')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('premium_imbalance')}>PI{sortIcon('premium_imbalance')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('delta_conviction')}>DC{sortIcon('delta_conviction')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('volume_spike')}>Vol{sortIcon('volume_spike')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('combined_score')}>Score{sortIcon('combined_score')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('whale_count')}>Wh{sortIcon('whale_count')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('bull_pct')}>B%{sortIcon('bull_pct')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('et_vol_ratio')}>ET{sortIcon('et_vol_ratio')}</th>
+                            <th className="px-1 py-1" onClick={() => handleSort('long_edge')}>Edge{sortIcon('long_edge')}</th>
+                            {TF_KEYS.map(tf => <th key={tf} className="px-1 py-1 text-center">{tf}</th>)}
+                            <th className="px-1 py-1">Flags</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {items.map(item => (
+                            <React.Fragment key={item.symbol}>
+                                <tr className="border-b border-slate-800 hover:bg-slate-800 cursor-pointer"
+                                    onClick={() => toggleExpand(item.symbol)}>
+                                    <td className="px-1 py-1 font-bold text-blue-400">{item.symbol}</td>
+                                    <td className="px-1 py-1">${fmt(item.price)}</td>
+                                    <td className={`px-1 py-1 ${(item.pct_change||0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>{fmtPct(item.pct_change)}</td>
+                                    <td className={`px-1 py-1 ${(item.premium_imbalance||0) > 0 ? 'text-green-400' : 'text-red-400'}`}>{fmt(item.premium_imbalance)}</td>
+                                    <td className="px-1 py-1">{fmt(item.delta_conviction)}</td>
+                                    <td className="px-1 py-1">{fmt(item.volume_spike, 1)}</td>
+                                    <td className="px-1 py-1">{fmt(item.combined_score, 0)}</td>
+                                    <td className="px-1 py-1">{item.whale_count}</td>
+                                    <td className="px-1 py-1">{fmtPct(item.bull_pct)}</td>
+                                    <td className="px-1 py-1">{fmt(item.et_vol_ratio, 1)}</td>
+                                    <td className="px-1 py-1 text-yellow-400">{fmt(item.long_edge, 0)}</td>
+                                    {TF_KEYS.map(tf => (
+                                        <td key={tf} className="px-1 py-1 text-center">
+                                            <DirBadge dir={item.directions?.[tf] || '-'} />
+                                        </td>
+                                    ))}
+                                    <td className="px-1 py-1">
+                                        {(item.flags || []).map(f => <FlagBadge key={f} flag={f} />)}
+                                        {item.is_bomb && <span className="signal-badge tag-bomb">BOMB</span>}
+                                        {item.jackpot_pattern && <span className="signal-badge tag-jackpot">{item.jackpot_pattern}</span>}
+                                    </td>
+                                </tr>
+                                {expandedSym === item.symbol && (
+                                    <tr><td colSpan={12 + TF_KEYS.length} className="bg-slate-900 p-3">
+                                        {!deepData[item.symbol] ? (
+                                            <div className="text-slate-400 text-xs py-2">Loading history...</div>
+                                        ) : (
+                                            <div className="overflow-x-auto max-h-64 overflow-y-auto">
+                                                <table className="w-full text-xs">
+                                                    <thead className="sticky top-0 bg-slate-800"><tr className="text-slate-500">
+                                                        <th className="px-1 py-1">Date</th><th className="px-1 py-1">Price</th>
+                                                        <th className="px-1 py-1">%Chg</th><th className="px-1 py-1">PI</th>
+                                                        <th className="px-1 py-1">DC</th><th className="px-1 py-1">Vol</th>
+                                                        <th className="px-1 py-1">Score</th><th className="px-1 py-1">Whales</th>
+                                                    </tr></thead>
+                                                    <tbody>
+                                                        {deepData[item.symbol].history?.map((h, i) => (
+                                                            <tr key={i} className="border-b border-slate-800">
+                                                                <td className="px-1 py-1 text-slate-400">{h.upload_date}</td>
+                                                                <td className="px-1 py-1">${fmt(h.price)}</td>
+                                                                <td className={`px-1 py-1 ${(h.pct_change||0)>=0?'text-green-400':'text-red-400'}`}>{fmtPct(h.pct_change)}</td>
+                                                                <td className={`px-1 py-1 ${(h.premium_imbalance||0)>0?'text-green-400':'text-red-400'}`}>{fmt(h.premium_imbalance)}</td>
+                                                                <td className="px-1 py-1">{fmt(h.delta_conviction)}</td>
+                                                                <td className="px-1 py-1">{fmt(h.volume_spike,1)}</td>
+                                                                <td className="px-1 py-1">{fmt(h.combined_score,0)}</td>
+                                                                <td className="px-1 py-1">{h.uw_whale_count||0}</td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        )}
+                                    </td></tr>
+                                )}
+                            </React.Fragment>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+// ============ TAB 4: ANOMALIES ============
+function AnomaliesTab({date}) {
+    const [data, setData] = React.useState(null);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        setLoading(true);
+        fetch(`${API}/api/flow/anomalies?upload_date=${date}`).then(r => r.json()).then(d => {
+            setData(d); setLoading(false);
+        }).catch(() => setLoading(false));
+    }, [date]);
+
+    if (loading) return <div className="text-slate-400 py-8 text-center">Loading anomalies...</div>;
+    if (!data?.items?.length) return <div className="text-slate-500 py-8 text-center">No anomalies for {date}</div>;
+
+    return (
+        <div className="overflow-x-auto">
+            <div className="text-xs text-slate-400 mb-2">{data.count} anomalies on {data.date}</div>
+            <table className="w-full text-xs">
+                <thead>
+                    <tr className="text-left text-slate-500 border-b border-slate-700">
+                        <th className="px-2 py-1">Sev</th>
+                        <th className="px-2 py-1">Symbol</th>
+                        <th className="px-2 py-1">Price</th>
+                        <th className="px-2 py-1">Flags</th>
+                        <th className="px-2 py-1">PI</th>
+                        <th className="px-2 py-1">DC</th>
+                        <th className="px-2 py-1">Score</th>
+                        <th className="px-2 py-1">Whales</th>
+                        <th className="px-2 py-1">Volume</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {data.items.map(item => (
+                        <tr key={item.symbol} className="border-b border-slate-800 hover:bg-slate-800">
+                            <td className="px-2 py-1">
+                                <span className={`signal-badge sev-${item.severity}`}>{item.severity}</span>
+                            </td>
+                            <td className="px-2 py-1 font-bold text-blue-400">
+                                <a href={`/symbol?s=${item.symbol}`}>{item.symbol}</a>
+                            </td>
+                            <td className="px-2 py-1">${fmt(item.price)}</td>
+                            <td className="px-2 py-1">{item.flags.map(f => <FlagBadge key={f} flag={f} />)}</td>
+                            <td className={`px-2 py-1 ${(item.pi||0) > 0 ? 'text-green-400' : 'text-red-400'}`}>{fmt(item.pi)}</td>
+                            <td className="px-2 py-1">{fmt(item.dc)}</td>
+                            <td className="px-2 py-1">{fmt(item.score, 0)}</td>
+                            <td className="px-2 py-1">{item.whales}</td>
+                            <td className="px-2 py-1">{fmt(item.volume, 1)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+// ============ TAB 5: COMPREHENSIVE LEADERBOARD ============
+function LeaderboardTab() {
+    const [data, setData] = React.useState(null);
+    const [loading, setLoading] = React.useState(true);
+    const [period, setPeriod] = React.useState('1W');
+    const [sortCol, setSortCol] = React.useState('net_premium');
+    const [sortAsc, setSortAsc] = React.useState(false);
+    const [view, setView] = React.useState('premium');
+
+    React.useEffect(() => {
+        setLoading(true);
+        fetch(`${API}/api/flow/leaderboard?period=${period}`).then(r => r.json()).then(d => {
+            setData(d); setLoading(false);
+        }).catch(() => setLoading(false));
+    }, [period]);
+
+    const doSort = (col) => {
+        if (sortCol === col) { setSortAsc(!sortAsc); }
+        else { setSortCol(col); setSortAsc(false); }
+    };
+
+    if (loading) return <div className="text-slate-400 py-8 text-center">Loading leaderboard...</div>;
+    if (!data?.items?.length) return <div className="text-slate-500 py-8 text-center">No data</div>;
+
+    // Client-side sort
+    const items = [...data.items].sort((a, b) => {
+        let av = a[sortCol], bv = b[sortCol];
+        if (sortCol === 'symbol') {
+            return sortAsc ? (bv||'').localeCompare(av||'') : (av||'').localeCompare(bv||'');
+        }
+        av = av || 0; bv = bv || 0;
+        return sortAsc ? av - bv : bv - av;
+    });
+    const periods = ['1W', '2W', '1M', 'YTD', 'ALL'];
+    const views = [
+        { key: 'premium', label: 'Premium Flow' },
+        { key: 'delta', label: 'Delta & Greeks' },
+        { key: 'performance', label: 'Performance' },
+        { key: 'whales', label: 'Whale Activity' },
+        { key: 'summary', label: 'Summary' },
+    ];
+
+    const SortTh = ({col, label, cls}) => (
+        <th className={`px-2 py-2 cursor-pointer hover:text-blue-400 select-none ${cls || ''} ${sortCol === col ? 'text-blue-400' : ''}`}
+            onClick={() => doSort(col)}>
+            {label}{sortCol === col ? (sortAsc ? ' ▲' : ' ▼') : ''}
+        </th>
+    );
+
+    const clr = (v) => v > 0 ? 'text-green-400' : v < 0 ? 'text-red-400' : 'text-slate-500';
+
+    const Bar = ({value, max, pos}) => {
+        const pct = max > 0 ? Math.min(Math.abs(value) / max * 100, 100) : 0;
+        const isPos = pos !== undefined ? pos : value >= 0;
+        return (
+            <div className="w-24 bg-slate-800 rounded h-2.5 overflow-hidden inline-block align-middle ml-1">
+                <div className={`h-full rounded ${isPos ? 'bg-green-500' : 'bg-red-500'}`}
+                     style={{width: `${pct}%`, opacity: 0.6}} />
+            </div>
+        );
+    };
+
+    const maxNetPrem = Math.max(...items.map(i => Math.abs(i.net_premium)), 1);
+    const maxCallPrem = Math.max(...items.map(i => i.total_call_premium), 1);
+    const maxPutPrem = Math.max(...items.map(i => i.total_put_premium), 1);
+    const maxNetDelta = Math.max(...items.map(i => Math.abs(i.net_delta)), 1);
+    const maxNetGamma = Math.max(...items.map(i => Math.abs(i.net_gamma)), 1);
+    const maxWhales = Math.max(...items.map(i => i.total_whales), 1);
+    const maxWhalePrem = Math.max(...items.map(i => i.total_whale_premium), 1);
+    const maxVol = Math.max(...items.map(i => i.total_volume), 1);
+    const maxRet = Math.max(...items.map(i => Math.abs(i.price_return)), 1);
+
+    return (
+        <div>
+            {/* Controls */}
+            <div className="flex items-center gap-3 mb-3 flex-wrap">
+                <div className="text-xs text-slate-400">Through: <span className="text-white">{data.latest_date}</span></div>
+                <div className="flex gap-1 ml-2">
+                    {periods.map(p => (
+                        <button key={p} onClick={() => setPeriod(p)}
+                            className={`px-3 py-1 rounded text-xs font-medium ${
+                                period === p ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                            }`}>{p}</button>
+                    ))}
+                </div>
+                <div className="flex gap-1 ml-auto">
+                    {views.map(v => (
+                        <button key={v.key} onClick={() => setView(v.key)}
+                            className={`px-3 py-1 rounded text-xs font-medium ${
+                                view === v.key ? 'bg-purple-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                            }`}>{v.label}</button>
+                    ))}
+                </div>
+            </div>
+            <div className="text-xs text-slate-500 mb-2">{data.count} stocks | Click column headers to sort | Period: {data.start_date} → {data.latest_date}</div>
+
+            <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                    <thead>
+                        <tr className="text-left text-slate-500 border-b border-slate-700">
+                            <th className="px-2 py-2 w-8">#</th>
+                            <SortTh col="symbol" label="Symbol" />
+                            <SortTh col="days" label="Days" cls="text-center" />
+
+                            {view === 'premium' && <>
+                                <SortTh col="net_premium" label="Net Premium" cls="text-right" />
+                                <SortTh col="avg_net_premium" label="Avg/Day" cls="text-right" />
+                                <SortTh col="total_call_premium" label="Call Prem" cls="text-right" />
+                                <SortTh col="total_put_premium" label="Put Prem" cls="text-right" />
+                                <SortTh col="avg_pi" label="Avg PI" cls="text-right" />
+                                <SortTh col="avg_smart_money" label="Smart $" cls="text-right" />
+                                <th className="px-2 py-2 text-slate-600">Bar</th>
+                            </>}
+
+                            {view === 'delta' && <>
+                                <SortTh col="net_delta" label="Net Delta" cls="text-right" />
+                                <SortTh col="avg_net_delta" label="Avg/Day" cls="text-right" />
+                                <SortTh col="total_call_delta" label="Call Delta" cls="text-right" />
+                                <SortTh col="total_put_delta" label="Put Delta" cls="text-right" />
+                                <SortTh col="net_gamma" label="Net Gamma" cls="text-right" />
+                                <SortTh col="total_call_gamma" label="Call Gamma" cls="text-right" />
+                                <SortTh col="total_put_gamma" label="Put Gamma" cls="text-right" />
+                                <SortTh col="avg_dc" label="Avg DC" cls="text-right" />
+                                <th className="px-2 py-2 text-slate-600">Bar</th>
+                            </>}
+
+                            {view === 'performance' && <>
+                                <SortTh col="price_return" label="Return %" cls="text-right" />
+                                <SortTh col="price_start" label="Start $" cls="text-right" />
+                                <SortTh col="price_end" label="End $" cls="text-right" />
+                                <SortTh col="total_volume" label="Total Vol" cls="text-right" />
+                                <SortTh col="avg_vol_spike" label="Avg Spike" cls="text-right" />
+                                <SortTh col="avg_score" label="Avg Score" cls="text-right" />
+                                <SortTh col="avg_sigma2" label="Sigma2%" cls="text-right" />
+                                <th className="px-2 py-2 text-slate-600">Bar</th>
+                            </>}
+
+                            {view === 'whales' && <>
+                                <SortTh col="total_whales" label="Whales" cls="text-right" />
+                                <SortTh col="total_whale_premium" label="Whale Prem" cls="text-right" />
+                                <SortTh col="avg_bull_pct" label="Bull%" cls="text-right" />
+                                <SortTh col="total_et_dollar_vol" label="ET $ Vol" cls="text-right" />
+                                <SortTh col="avg_et_call_ratio" label="ET Call Ratio" cls="text-right" />
+                                <SortTh col="net_premium" label="Net Prem" cls="text-right" />
+                                <SortTh col="price_return" label="Return%" cls="text-right" />
+                                <th className="px-2 py-2 text-slate-600">Bar</th>
+                            </>}
+
+                            {view === 'summary' && <>
+                                <SortTh col="price_return" label="Ret%" cls="text-right" />
+                                <SortTh col="net_premium" label="Net Prem" cls="text-right" />
+                                <SortTh col="net_delta" label="Net Delta" cls="text-right" />
+                                <SortTh col="avg_pi" label="PI" cls="text-right" />
+                                <SortTh col="avg_dc" label="DC" cls="text-right" />
+                                <SortTh col="total_whales" label="Whales" cls="text-right" />
+                                <SortTh col="avg_bull_pct" label="Bull%" cls="text-right" />
+                                <SortTh col="avg_score" label="Score" cls="text-right" />
+                                <SortTh col="avg_vol_spike" label="Vol" cls="text-right" />
+                            </>}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {items.map((item, i) => (
+                            <tr key={item.symbol} className="border-b border-slate-800 hover:bg-slate-800">
+                                <td className="px-2 py-1.5 text-slate-600">{i + 1}</td>
+                                <td className="px-2 py-1.5 font-bold text-blue-400">
+                                    <a href={`/symbol?s=${item.symbol}`}>{item.symbol}</a>
+                                </td>
+                                <td className="px-2 py-1.5 text-center text-slate-400">{item.days}</td>
+
+                                {view === 'premium' && <>
+                                    <td className={`px-2 py-1.5 text-right font-mono ${clr(item.net_premium)}`}>{fmtK(item.net_premium)}</td>
+                                    <td className={`px-2 py-1.5 text-right font-mono ${clr(item.avg_net_premium)}`}>{fmtK(item.avg_net_premium)}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono text-green-400">{fmtK(item.total_call_premium)}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono text-red-400">{fmtK(item.total_put_premium)}</td>
+                                    <td className={`px-2 py-1.5 text-right ${clr(item.avg_pi)}`}>{fmt(item.avg_pi, 3)}</td>
+                                    <td className={`px-2 py-1.5 text-right ${clr(item.avg_smart_money)}`}>{fmt(item.avg_smart_money)}</td>
+                                    <td className="px-2 py-1.5"><Bar value={item.net_premium} max={maxNetPrem} /></td>
+                                </>}
+
+                                {view === 'delta' && <>
+                                    <td className={`px-2 py-1.5 text-right font-mono ${clr(item.net_delta)}`}>{fmtK(item.net_delta)}</td>
+                                    <td className={`px-2 py-1.5 text-right font-mono ${clr(item.avg_net_delta)}`}>{fmtK(item.avg_net_delta)}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono text-green-400">{fmtK(item.total_call_delta)}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono text-red-400">{fmtK(item.total_put_delta)}</td>
+                                    <td className={`px-2 py-1.5 text-right font-mono ${clr(item.net_gamma)}`}>{fmtK(item.net_gamma)}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono text-green-400">{fmtK(item.total_call_gamma)}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono text-red-400">{fmtK(item.total_put_gamma)}</td>
+                                    <td className={`px-2 py-1.5 text-right ${clr(item.avg_dc)}`}>{fmt(item.avg_dc, 3)}</td>
+                                    <td className="px-2 py-1.5"><Bar value={item.net_delta} max={maxNetDelta} /></td>
+                                </>}
+
+                                {view === 'performance' && <>
+                                    <td className={`px-2 py-1.5 text-right font-mono font-bold ${clr(item.price_return)}`}>
+                                        {item.price_return > 0 ? '+' : ''}{item.price_return}%
+                                    </td>
+                                    <td className="px-2 py-1.5 text-right text-slate-400">${item.price_start}</td>
+                                    <td className="px-2 py-1.5 text-right text-white">${item.price_end}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono">{fmtK(item.total_volume)}</td>
+                                    <td className="px-2 py-1.5 text-right">{fmt(item.avg_vol_spike, 1)}</td>
+                                    <td className={`px-2 py-1.5 text-right ${item.avg_score > 50 ? 'text-red-400' : item.avg_score > 30 ? 'text-yellow-400' : 'text-green-400'}`}>
+                                        {fmt(item.avg_score, 0)}
+                                    </td>
+                                    <td className={`px-2 py-1.5 text-right ${clr(item.avg_sigma2)}`}>{fmt(item.avg_sigma2, 1)}%</td>
+                                    <td className="px-2 py-1.5"><Bar value={item.price_return} max={maxRet} /></td>
+                                </>}
+
+                                {view === 'whales' && <>
+                                    <td className="px-2 py-1.5 text-right font-mono text-yellow-400">{item.total_whales}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono text-yellow-300">{fmtK(item.total_whale_premium)}</td>
+                                    <td className={`px-2 py-1.5 text-right ${item.avg_bull_pct > 60 ? 'text-green-400' : item.avg_bull_pct < 40 ? 'text-red-400' : 'text-slate-400'}`}>
+                                        {fmt(item.avg_bull_pct, 0)}%
+                                    </td>
+                                    <td className="px-2 py-1.5 text-right font-mono">{fmtK(item.total_et_dollar_vol)}</td>
+                                    <td className="px-2 py-1.5 text-right">{fmt(item.avg_et_call_ratio, 1)}</td>
+                                    <td className={`px-2 py-1.5 text-right font-mono ${clr(item.net_premium)}`}>{fmtK(item.net_premium)}</td>
+                                    <td className={`px-2 py-1.5 text-right font-mono ${clr(item.price_return)}`}>{item.price_return > 0 ? '+' : ''}{item.price_return}%</td>
+                                    <td className="px-2 py-1.5"><Bar value={item.total_whales} max={maxWhales} pos={true} /></td>
+                                </>}
+
+                                {view === 'summary' && <>
+                                    <td className={`px-2 py-1.5 text-right font-mono font-bold ${clr(item.price_return)}`}>{item.price_return > 0 ? '+' : ''}{item.price_return}%</td>
+                                    <td className={`px-2 py-1.5 text-right font-mono ${clr(item.net_premium)}`}>{fmtK(item.net_premium)}</td>
+                                    <td className={`px-2 py-1.5 text-right font-mono ${clr(item.net_delta)}`}>{fmtK(item.net_delta)}</td>
+                                    <td className={`px-2 py-1.5 text-right ${clr(item.avg_pi)}`}>{fmt(item.avg_pi, 2)}</td>
+                                    <td className={`px-2 py-1.5 text-right ${clr(item.avg_dc)}`}>{fmt(item.avg_dc, 2)}</td>
+                                    <td className="px-2 py-1.5 text-right text-yellow-400">{item.total_whales}</td>
+                                    <td className={`px-2 py-1.5 text-right ${item.avg_bull_pct > 60 ? 'text-green-400' : item.avg_bull_pct < 40 ? 'text-red-400' : 'text-slate-400'}`}>{fmt(item.avg_bull_pct, 0)}%</td>
+                                    <td className={`px-2 py-1.5 text-right ${item.avg_score > 50 ? 'text-red-400' : item.avg_score > 30 ? 'text-yellow-400' : 'text-green-400'}`}>{fmt(item.avg_score, 0)}</td>
+                                    <td className="px-2 py-1.5 text-right">{fmt(item.avg_vol_spike, 1)}</td>
+                                </>}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+// ============ MAIN APP ============
+function App() {
+    const [dates, setDates] = React.useState([]);
+    const [selectedDate, setSelectedDate] = React.useState('');
+    const [tab, setTab] = React.useState('whatsnew');
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        fetch(`${API}/api/dates`).then(r => r.json()).then(d => {
+            const dateList = (d.dates || []).map(x => x.date);
+            setDates(dateList);
+            if (dateList.length > 0) setSelectedDate(dateList[0]);
+            setLoading(false);
+        }).catch(() => setLoading(false));
+    }, []);
+
+    if (loading) return (
+        <div className="flex"><Sidebar active="/flow" /><div className="ml-52 flex-1 p-8 text-center text-slate-400">Loading...</div></div>
+    );
+
+    const tabs = [
+        { key: 'whatsnew', label: "What's New" },
+        { key: 'deep', label: 'Deep View' },
+        { key: 'all', label: 'All Stocks' },
+        { key: 'anomalies', label: 'Anomalies' },
+        { key: 'leaderboard', label: 'Leaderboard' },
+    ];
+
+    return (
+        <div className="flex">
+            <Sidebar active="/flow" />
+            <div className="ml-52 flex-1 min-h-screen">
+                <div className="flex items-center gap-3 px-6 py-2 border-b border-slate-700">
+                    <h1 className="text-lg font-bold text-blue-400">Flow Analysis</h1>
+                    <div className="ml-auto">
+                        {dates.length > 0 && <DateNavigator dates={dates} selectedDate={selectedDate} onDateChange={setSelectedDate} />}
+                    </div>
+                </div>
+                <div className="px-6 py-3">
+                    {/* Tabs */}
+                    <div className="flex gap-4 border-b border-slate-700 mb-4">
+                        {tabs.map(t => (
+                            <button key={t.key} onClick={() => setTab(t.key)}
+                                className={`pb-2 px-1 text-sm font-medium transition-colors ${tab === t.key ? 'tab-active' : 'tab-inactive hover:text-slate-300'}`}>
+                                {t.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Tab Content */}
+                    {selectedDate && tab === 'whatsnew' && <WhatsNewTab date={selectedDate} />}
+                    {selectedDate && tab === 'deep' && <DeepViewTab date={selectedDate} />}
+                    {selectedDate && tab === 'all' && <AllStocksTab date={selectedDate} />}
+                    {selectedDate && tab === 'anomalies' && <AnomaliesTab date={selectedDate} />}
+                    {tab === 'leaderboard' && <LeaderboardTab />}
+                    {!selectedDate && tab !== 'leaderboard' && <div className="text-slate-500 py-8 text-center">No dates available. Upload data first.</div>}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

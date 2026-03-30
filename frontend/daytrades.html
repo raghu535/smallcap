@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small-Cap Day Trades</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .signal-badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; margin: 1px; }
+        .tag-green { background: #065f46; color: #6ee7b7; }
+        .tag-yellow { background: #713f12; color: #fde047; }
+        .tag-red { background: #7f1d1d; color: #fca5a5; }
+        .tag-blue { background: #1e3a5f; color: #93c5fd; }
+        .regime-bar { padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; }
+        .regime-NEUTRAL { background: #1e3a5f; }
+        .regime-OVERSOLD { background: #713f12; }
+        .regime-EXTREME_OVERSOLD { background: #7f1d1d; animation: pulse 2s infinite; }
+        .regime-OVERBOUGHT { background: #065f46; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        tr:hover { background: #1e293b; }
+        .signal-STRONG_CALL { color: #4ade80; font-weight: bold; }
+        .signal-CALL { color: #86efac; }
+        .signal-NEUTRAL { color: #94a3b8; }
+        .signal-AVOID { color: #ef4444; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const API = 'http://localhost:9180';
+
+function fmt(v, dec=2) {
+    if (v === null || v === undefined) return '-';
+    return typeof v === 'number' ? v.toFixed(dec) : v;
+}
+function fmtK(v) {
+    if (!v) return '-';
+    if (Math.abs(v) >= 1e6) return (v/1e6).toFixed(1)+'M';
+    if (Math.abs(v) >= 1e3) return (v/1e3).toFixed(1)+'K';
+    return v.toFixed(0);
+}
+
+function Sidebar({active}) {
+    const [collapsed, setCollapsed] = React.useState(false);
+    const w = collapsed ? 'w-14' : 'w-52';
+    const sections = [
+        { label: 'Trade', items: [
+            { name: 'Scanner', href: '/', icon: '\u{1F50D}' },
+            { name: 'Day Trades', href: '/daytrades', icon: '\u26A1' },
+            { name: 'Swing Trades', href: '/trades', icon: '\u{1F4C8}' },
+            { name: 'Flow', href: '/flow', icon: '\u{1F30A}' },
+        ]},
+        { label: 'Data', items: [
+            { name: 'Symbol', href: '/symbol', icon: '\u{1F3AF}' },
+            { name: 'E*Trade', href: '/etrade', icon: '\u{1F4CA}' },
+            { name: 'Calendar', href: '/calendar', icon: '\u{1F4C5}' },
+            { name: 'Upload', href: '/upload', icon: '\u{2B06}' },
+            { name: 'Simulations', href: '/simulations', icon: '\u{1F9EA}' },
+        ]},
+    ];
+    return (
+        <div className={`fixed top-0 left-0 h-full ${w} bg-slate-900 border-r border-slate-700 flex flex-col transition-all duration-200 z-50`}>
+            <div className="flex items-center justify-between px-3 py-4 border-b border-slate-700">
+                {!collapsed && <span className="text-blue-400 font-bold text-sm">Small-Cap Platform</span>}
+                <button onClick={() => setCollapsed(!collapsed)} className="text-slate-400 hover:text-white text-lg">
+                    {collapsed ? '\u{25B6}' : '\u{25C0}'}
+                </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-2">
+                {sections.map(sec => (
+                    <div key={sec.label} className="mb-2">
+                        {!collapsed && <div className="px-4 py-1 text-xs text-slate-500 uppercase tracking-wider">{sec.label}</div>}
+                        {sec.items.map(item => {
+                            const isActive = active === item.href;
+                            return (
+                                <a key={item.href} href={item.href}
+                                   className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors
+                                       ${isActive ? 'bg-slate-800 text-blue-400 border-r-2 border-blue-400' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
+                                    <span className="text-base">{item.icon}</span>
+                                    {!collapsed && <span>{item.name}</span>}
+                                </a>
+                            );
+                        })}
+                    </div>
+                ))}
+            </nav>
+        </div>
+    );
+}
+
+function SnapshotSelector({snapshots, selected, onSelect}) {
+    if (!snapshots || snapshots.length <= 1) return null;
+    return (
+        <div className="flex items-center gap-2 mb-3">
+            <span className="text-xs text-slate-400">Snapshots:</span>
+            <button onClick={() => onSelect(null)}
+                className={`px-3 py-1 rounded text-xs font-medium ${!selected ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                All
+            </button>
+            {snapshots.map(s => (
+                <button key={s.time} onClick={() => onSelect(s.time)}
+                    className={`px-3 py-1 rounded text-xs font-medium ${selected === s.time ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+                    {s.time} ({s.count})
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function TradeRow({trade, onClick}) {
+    const warnings = trade.warnings || [];
+    const signals = trade.signals || [];
+
+    const biasMap = {'STRONG_CALL': ['Bullish+', 'text-green-400 font-bold'], 'CALL': ['Bullish', 'text-green-400'],
+                     'STRONG_PUT': ['Bearish+', 'text-red-400 font-bold'], 'PUT': ['Bearish', 'text-red-400'],
+                     'AVOID': ['Avoid', 'text-red-400'], 'NEUTRAL': ['Neutral', 'text-slate-400']};
+    const [biasText, biasCls] = biasMap[trade.signal] || ['—', 'text-slate-400'];
+
+    const piColor = (trade.premium_imbalance || 0) > 0.5 ? 'text-green-400' : (trade.premium_imbalance || 0) < -0.2 ? 'text-red-400' : 'text-slate-300';
+    const dcColor = (trade.delta_conviction || 0) > 0.5 ? 'text-green-400' : (trade.delta_conviction || 0) < 0.2 ? 'text-yellow-400' : 'text-slate-300';
+    const scoreColor = (trade.daytrade_score || 0) >= 70 ? 'text-green-400' : (trade.daytrade_score || 0) >= 50 ? 'text-yellow-300' : 'text-orange-400';
+
+    return (
+        <tr className="border-b border-slate-800 cursor-pointer" onClick={() => onClick(trade)}>
+            <td className="px-3 py-2 font-bold text-white">{trade.symbol}</td>
+            <td className="px-3 py-2">${fmt(trade.price)}</td>
+            <td className="px-3 py-2 text-center">
+                <span className={`font-bold ${biasCls}`}>{biasText}</span>
+            </td>
+            <td className={`px-3 py-2 text-center font-bold ${scoreColor}`}>{fmt(trade.daytrade_score, 0)}</td>
+            <td className={`px-3 py-2 text-center ${piColor}`}>{fmt(trade.premium_imbalance, 2)}</td>
+            <td className={`px-3 py-2 text-center ${dcColor}`}>{fmt(trade.delta_conviction, 2)}</td>
+            <td className="px-3 py-2 text-center">{fmt(trade.volume_spike)}x</td>
+            <td className="px-3 py-2">
+                {signals.map((s, i) => (
+                    <span key={i} className="signal-badge tag-green">{s.signal}</span>
+                ))}
+            </td>
+            <td className="px-3 py-2">
+                {warnings.map((w, i) => (
+                    <span key={i} className="signal-badge tag-red">{w.warning}</span>
+                ))}
+            </td>
+            <td className="px-3 py-2 text-center text-xs text-slate-400">{trade.hold_period || '1D'}</td>
+        </tr>
+    );
+}
+
+function DetailPanel({trade, onClose}) {
+    if (!trade) return null;
+
+    const biasLabel = (signal) => {
+        if (signal === 'STRONG_CALL') return {text: 'Strong Bullish', cls: 'text-green-400 font-bold'};
+        if (signal === 'CALL') return {text: 'Bullish', cls: 'text-green-400'};
+        if (signal === 'STRONG_PUT') return {text: 'Strong Bearish', cls: 'text-red-400 font-bold'};
+        if (signal === 'PUT') return {text: 'Bearish', cls: 'text-red-400'};
+        if (signal === 'AVOID') return {text: 'Avoid', cls: 'text-red-400'};
+        return {text: 'Neutral', cls: 'text-slate-400'};
+    };
+
+    const flowDesc = (pi) => {
+        if (pi === null || pi === undefined) return 'No data';
+        if (pi > 0.8) return 'Heavy call buying — strong bullish pressure';
+        if (pi > 0.5) return 'Call-dominant flow — buyers in control';
+        if (pi > 0.2) return 'Slightly bullish flow';
+        if (pi > -0.2) return 'Balanced / no clear direction';
+        if (pi > -0.5) return 'Put-leaning — some hedging or bearish bets';
+        return 'Heavy put buying — strong bearish pressure';
+    };
+
+    const dcDesc = (dc) => {
+        if (dc === null || dc === undefined) return 'No data';
+        if (dc > 0.8) return 'Very high conviction — smart money aligned';
+        if (dc > 0.5) return 'Solid conviction in the move';
+        if (dc > 0.2) return 'Moderate conviction';
+        if (dc > 0) return 'Low conviction — proceed with caution';
+        return 'Negative conviction — conflicting signals';
+    };
+
+    const volDesc = (v) => {
+        if (!v) return 'No data';
+        if (v > 3) return `${fmt(v)}x avg — unusual surge, something brewing`;
+        if (v > 1.5) return `${fmt(v)}x avg — above-normal interest`;
+        if (v > 0.8) return `${fmt(v)}x avg — normal activity`;
+        return `${fmt(v)}x avg — quiet, low interest`;
+    };
+
+    const sigmaDesc = (s) => {
+        if (s === null || s === undefined) return 'No data';
+        if (s > 5) return `${fmt(s,1)}% — large expected move (high risk/reward)`;
+        if (s > 2) return `${fmt(s,1)}% — moderate expected move`;
+        return `${fmt(s,1)}% — small expected move`;
+    };
+
+    const scoreColor = (s) => {
+        if (s >= 70) return 'text-green-400';
+        if (s >= 50) return 'text-yellow-300';
+        if (s >= 30) return 'text-orange-400';
+        return 'text-red-400';
+    };
+
+    const bias = biasLabel(trade.signal);
+    const dtScore = trade.daytrade_score || 0;
+    const callPrem = trade.call_premium || trade.mc_call_premium;
+    const putPrem = trade.put_premium || trade.mc_put_premium;
+    const ratio = callPrem && putPrem && putPrem > 0 ? (callPrem / putPrem).toFixed(1) : null;
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={onClose}>
+            <div className="bg-slate-800 rounded-lg p-6 max-w-lg w-full border border-slate-600" onClick={e => e.stopPropagation()}>
+                {/* Header */}
+                <div className="flex justify-between items-start mb-4">
+                    <div>
+                        <div className="flex items-center gap-3">
+                            <span className="text-2xl font-bold text-white">{trade.symbol}</span>
+                            <span className="text-lg text-slate-300">${fmt(trade.price)}</span>
+                        </div>
+                        <div className={`text-lg mt-1 ${bias.cls}`}>{bias.text}</div>
+                    </div>
+                    <div className="text-right">
+                        <div className={`text-3xl font-bold ${scoreColor(dtScore)}`}>{fmt(dtScore, 0)}</div>
+                        <div className="text-xs text-slate-500">Trade Score</div>
+                        <button onClick={onClose} className="text-slate-400 hover:text-white text-sm mt-2">Close</button>
+                    </div>
+                </div>
+
+                {/* Flow breakdown */}
+                <div className="space-y-3 mb-4">
+                    <div className="bg-slate-900 rounded p-3">
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="text-xs text-blue-400 font-medium">Options Flow (Premium Imbalance)</span>
+                            <span className="text-sm font-bold text-white">{fmt(trade.premium_imbalance, 3)}</span>
+                        </div>
+                        <div className="text-sm text-slate-300">{flowDesc(trade.premium_imbalance)}</div>
+                        <div className="text-xs text-slate-500 mt-1">
+                            Call premium: {fmtK(callPrem)} | Put premium: {fmtK(putPrem)}
+                            {ratio && <span className="ml-1">| Call/Put ratio: {ratio}x</span>}
+                        </div>
+                    </div>
+
+                    <div className="bg-slate-900 rounded p-3">
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="text-xs text-blue-400 font-medium">Smart Money Conviction (Delta)</span>
+                            <span className="text-sm font-bold text-white">{fmt(trade.delta_conviction, 3)}</span>
+                        </div>
+                        <div className="text-sm text-slate-300">{dcDesc(trade.delta_conviction)}</div>
+                    </div>
+
+                    <div className="bg-slate-900 rounded p-3">
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="text-xs text-blue-400 font-medium">Volume Activity</span>
+                            <span className="text-sm font-bold text-white">{fmt(trade.volume_spike)}x</span>
+                        </div>
+                        <div className="text-sm text-slate-300">{volDesc(trade.volume_spike)}</div>
+                    </div>
+
+                    <div className="bg-slate-900 rounded p-3">
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="text-xs text-blue-400 font-medium">Expected Move (2-sigma)</span>
+                            <span className="text-sm font-bold text-white">{fmt(trade.sigma2_pct_change, 1)}%</span>
+                        </div>
+                        <div className="text-sm text-slate-300">{sigmaDesc(trade.sigma2_pct_change)}</div>
+                    </div>
+                </div>
+
+                {/* Signals & warnings */}
+                {((trade.signals||[]).length > 0 || (trade.warnings||[]).length > 0) && (
+                    <div className="mb-3">
+                        {(trade.signals||[]).map((s, i) => (
+                            <span key={i} className="signal-badge tag-green mr-1">{s.signal}</span>
+                        ))}
+                        {(trade.warnings||[]).map((w, i) => (
+                            <span key={i} className="signal-badge tag-red mr-1">{w.warning}</span>
+                        ))}
+                    </div>
+                )}
+
+                {/* Hold & scoring methodology */}
+                <div className="border-t border-slate-700 pt-3 text-xs text-slate-500">
+                    <div>Hold period: <span className="text-slate-300">{trade.hold_period || '1D'}</span></div>
+                    <div className="mt-1">Score based on: Options flow 25% | Volume 25% | Conviction 20% | Price-flow divergence 15% | Whale activity 15%</div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function DateNavigator({dates, selectedDate, onDateChange}) {
+    const idx = dates.indexOf(selectedDate);
+    const canPrev = idx < dates.length - 1;
+    const canNext = idx > 0;
+    return (
+        <div className="flex items-center gap-2">
+            <button onClick={() => canPrev && onDateChange(dates[idx + 1])}
+                disabled={!canPrev}
+                className={`px-2 py-1 rounded text-sm ${canPrev ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}`}>
+                &larr;
+            </button>
+            <select value={selectedDate} onChange={e => onDateChange(e.target.value)}
+                className="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-sm text-white">
+                {dates.map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
+            <button onClick={() => canNext && onDateChange(dates[idx - 1])}
+                disabled={!canNext}
+                className={`px-2 py-1 rounded text-sm ${canNext ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}`}>
+                &rarr;
+            </button>
+        </div>
+    );
+}
+
+function App() {
+    const now = new Date(); const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+    const [selectedDate, setSelectedDate] = React.useState(today);
+    const [dates, setDates] = React.useState([]);
+    const [data, setData] = React.useState(null);
+    const [loading, setLoading] = React.useState(true);
+    const [selected, setSelected] = React.useState(null);
+    const [filter, setFilter] = React.useState('');
+    const [signalFilter, setSignalFilter] = React.useState('ACTIONABLE');
+    const [minScore, setMinScore] = React.useState(30);
+    const [error, setError] = React.useState(null);
+    const [stale, setStale] = React.useState(null);
+    const [snapshots, setSnapshots] = React.useState([]);
+    const [selectedSnapshot, setSelectedSnapshot] = React.useState(null);
+    const [sortCol, setSortCol] = React.useState('daytrade_score');
+    const [sortAsc, setSortAsc] = React.useState(false);
+
+    React.useEffect(() => {
+        Promise.all([
+            fetch(`${API}/health`).then(r => r.json()),
+            fetch(`${API}/api/dates`).then(r => r.json()),
+        ]).then(([h, d]) => {
+            setStale(!(h.recent_dates || []).includes(today));
+            const dateList = (d.dates || []).map(x => x.date);
+            setDates(dateList);
+            if (dateList.length > 0) setSelectedDate(dateList[0]);
+        }).catch(() => {});
+    }, []);
+
+    const loadSnapshots = (dt) => {
+        fetch(`${API}/api/morning-snapshots?upload_date=${dt}`).then(r => r.json()).then(d => {
+            setSnapshots(d.snapshots || []);
+        }).catch(() => setSnapshots([]));
+    };
+
+    const load = (dt, snap) => {
+        setLoading(true);
+        setError(null);
+        let url = `${API}/day-trades?upload_date=${dt}`;
+        if (snap) url += `&snapshot_time=${snap}`;
+        fetch(url).then(r => r.json()).then(d => {
+            setData(d);
+            setLoading(false);
+        }).catch(e => { console.error(e); setError(e.message); setLoading(false); });
+    };
+
+    React.useEffect(() => {
+        loadSnapshots(selectedDate);
+        load(selectedDate, selectedSnapshot);
+    }, [selectedDate]);
+
+    React.useEffect(() => {
+        load(selectedDate, selectedSnapshot);
+    }, [selectedSnapshot]);
+
+    const handleDateChange = (dt) => { setSelectedDate(dt); setSelectedSnapshot(null); };
+
+    if (loading && !data) return (
+        <div className="flex"><Sidebar active="/daytrades" /><div className="ml-52 flex-1 p-8 text-center text-slate-400">Loading day trades...</div></div>
+    );
+
+    const allTrades = data?.trades || [];
+
+    // TOP 4 PICKS: highest score, STRONG_CALL, no warnings, good conviction
+    const topDayPicks = allTrades
+        .filter(t => t.signal === 'STRONG_CALL' && !(t.warnings && t.warnings.length) && (t.daytrade_score || 0) >= 45)
+        .sort((a, b) => {
+            // Rank by composite: score + conviction + flow strength
+            const aRank = (a.daytrade_score || 0) + (a.delta_conviction || 0) * 10 + Math.abs(a.premium_imbalance || 0) * 5;
+            const bRank = (b.daytrade_score || 0) + (b.delta_conviction || 0) * 10 + Math.abs(b.premium_imbalance || 0) * 5;
+            return bRank - aRank;
+        })
+        .slice(0, 4);
+
+    const trades = allTrades.filter(t => {
+        if (filter && !t.symbol.includes(filter.toUpperCase())) return false;
+        if (signalFilter === 'ACTIONABLE' && (t.signal === 'NEUTRAL' || t.signal === 'AVOID')) return false;
+        else if (signalFilter !== 'ALL' && signalFilter !== 'ACTIONABLE' && t.signal !== signalFilter) return false;
+        if (t.daytrade_score < minScore) return false;
+        return true;
+    }).sort((a, b) => {
+        let av = a[sortCol], bv = b[sortCol];
+        if (sortCol === 'symbol') {
+            av = av || ''; bv = bv || '';
+            return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+        }
+        av = av || 0; bv = bv || 0;
+        return sortAsc ? av - bv : bv - av;
+    });
+
+    const handleSort = (col) => {
+        if (sortCol === col) { setSortAsc(!sortAsc); }
+        else { setSortCol(col); setSortAsc(false); }
+    };
+    const sortIcon = (col) => sortCol === col ? (sortAsc ? ' \u25B2' : ' \u25BC') : '';
+
+    return (
+        <div className="flex">
+            <Sidebar active="/daytrades" />
+            <div className="ml-52 flex-1 min-h-screen">
+            <div className="flex items-center gap-3 px-6 py-2 border-b border-slate-700">
+                <h1 className="text-lg font-bold text-blue-400">Day Trades</h1>
+                <div className="ml-auto">
+                    {dates.length > 0 ? <DateNavigator dates={dates} selectedDate={selectedDate} onDateChange={handleDateChange} />
+                        : <input type="date" value={selectedDate} onChange={e => handleDateChange(e.target.value)}
+                            className="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-sm text-white" />}
+                </div>
+            </div>
+            <div className="px-6 py-3">
+                {/* Snapshot Selector */}
+                <SnapshotSelector snapshots={snapshots} selected={selectedSnapshot} onSelect={setSelectedSnapshot} />
+
+                {/* Regime */}
+                {data?.regime && (
+                    <div className={`regime-bar regime-${data.regime.regime} mb-3`}>
+                        {data.regime.regime}
+                        <span className="ml-4 text-sm opacity-80">
+                            Breadth: {data.regime.breadth?.toFixed(1)}% | {data.regime.count} stocks
+                        </span>
+                        {data.regime.regime === 'EXTREME_OVERSOLD' && (
+                            <span className="ml-4 text-red-300 font-bold">TRAP ZONE</span>
+                        )}
+                    </div>
+                )}
+
+                {/* TODAY'S BEST — Top 4 day trades */}
+                {topDayPicks.length > 0 && (
+                    <div className="mb-4">
+                        <h2 className="text-sm font-bold text-green-400 mb-2">TODAY'S BEST — Top {topDayPicks.length} Day Trades</h2>
+                        <div className="grid grid-cols-4 gap-3">
+                            {topDayPicks.map((t, i) => {
+                                const piColor = (t.premium_imbalance || 0) > 0.5 ? 'text-green-400' : 'text-slate-300';
+                                const dcColor = (t.delta_conviction || 0) > 0.5 ? 'text-green-400' : 'text-slate-300';
+                                return (
+                                    <div key={t.symbol} className="bg-slate-800 border border-green-800 rounded-lg p-3 cursor-pointer hover:border-green-500 transition"
+                                         onClick={() => setSelected(t)}>
+                                        <div className="flex items-center justify-between mb-2">
+                                            <div>
+                                                <span className="text-xs text-slate-500 mr-1">#{i+1}</span>
+                                                <span className="text-lg font-bold text-white">{t.symbol}</span>
+                                                <span className="text-sm text-slate-400 ml-2">${fmt(t.price)}</span>
+                                            </div>
+                                            <div className="text-2xl font-bold text-green-400">{fmt(t.daytrade_score, 0)}</div>
+                                        </div>
+                                        <div className="grid grid-cols-3 gap-2 text-xs mb-1">
+                                            <div><span className="text-slate-500">Flow:</span> <span className={piColor}>{fmt(t.premium_imbalance, 2)}</span></div>
+                                            <div><span className="text-slate-500">DC:</span> <span className={dcColor}>{fmt(t.delta_conviction, 2)}</span></div>
+                                            <div><span className="text-slate-500">Vol:</span> <span className="text-slate-300">{fmt(t.volume_spike)}x</span></div>
+                                        </div>
+                                        {(t.signals || []).length > 0 && (
+                                            <div className="mt-1">
+                                                {(t.signals || []).slice(0, 2).map((s, j) => (
+                                                    <span key={j} className="signal-badge tag-green text-xs">{s.signal}</span>
+                                                ))}
+                                            </div>
+                                        )}
+                                        <div className="text-xs text-slate-500 mt-1">Hold: {t.hold_period || '1D'}</div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+
+                {/* Error */}
+                {error && (
+                    <div className="bg-red-900 border border-red-700 rounded p-3 mb-3 text-red-300 text-sm">
+                        Failed to load data: {error}
+                    </div>
+                )}
+
+                {/* Filters */}
+                <div className="flex items-center gap-4 mt-3">
+                    <input type="text" placeholder="Symbol..." value={filter} onChange={e => setFilter(e.target.value)}
+                        className="bg-slate-800 border border-slate-600 rounded px-3 py-1 text-sm text-white w-32" />
+                    <select value={signalFilter} onChange={e => setSignalFilter(e.target.value)}
+                        className="bg-slate-800 border border-slate-600 rounded px-3 py-1 text-sm text-white">
+                        <option value="ACTIONABLE">Actionable Only</option>
+                        <option value="ALL">All Signals</option>
+                        <option value="STRONG_CALL">STRONG_CALL</option>
+                        <option value="CALL">CALL</option>
+                        <option value="NEUTRAL">NEUTRAL</option>
+                        <option value="AVOID">AVOID</option>
+                    </select>
+                    <label className="text-xs text-slate-400">
+                        Min Score:
+                        <input type="number" value={minScore} onChange={e => setMinScore(+e.target.value)}
+                            className="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-sm text-white w-16 ml-1" />
+                    </label>
+                    <span className="text-sm text-slate-400">Showing {trades.length} of {allTrades.length} trades | {data?.date}</span>
+                </div>
+
+                {/* Table */}
+                <div className="mt-3 overflow-x-auto">
+                    <table className="w-full text-sm">
+                        <thead>
+                            <tr className="text-xs text-slate-400 border-b border-slate-700">
+                                <th className="px-3 py-2 text-left cursor-pointer hover:text-white" onClick={() => handleSort('symbol')}>Symbol{sortIcon('symbol')}</th>
+                                <th className="px-3 py-2 text-left cursor-pointer hover:text-white" onClick={() => handleSort('price')}>Price{sortIcon('price')}</th>
+                                <th className="px-3 py-2 text-center">Bias</th>
+                                <th className="px-3 py-2 text-center cursor-pointer hover:text-white" onClick={() => handleSort('daytrade_score')}>Score{sortIcon('daytrade_score')}</th>
+                                <th className="px-3 py-2 text-center cursor-pointer hover:text-white" onClick={() => handleSort('premium_imbalance')} title="Premium Imbalance - call vs put flow">Flow{sortIcon('premium_imbalance')}</th>
+                                <th className="px-3 py-2 text-center cursor-pointer hover:text-white" onClick={() => handleSort('delta_conviction')} title="Delta Conviction - smart money alignment">Conviction{sortIcon('delta_conviction')}</th>
+                                <th className="px-3 py-2 text-center cursor-pointer hover:text-white" onClick={() => handleSort('volume_spike')}>Volume{sortIcon('volume_spike')}</th>
+                                <th className="px-3 py-2 text-left">Signals</th>
+                                <th className="px-3 py-2 text-left">Warnings</th>
+                                <th className="px-3 py-2 text-center">Hold</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {trades.map(t => <TradeRow key={t.symbol + (t.snapshot_time||'')} trade={t} onClick={setSelected} />)}
+                        </tbody>
+                    </table>
+                    {trades.length === 0 && !loading && (
+                        <div className="text-center text-slate-500 py-8">
+                            No day trades. Upload a morning MC CSV to get started.
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <DetailPanel trade={selected} onClose={() => setSelected(null)} />
+            </div>
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

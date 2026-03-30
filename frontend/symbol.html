@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small-Cap Symbol Detail</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 1rem; }
+        .signal-badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; margin: 1px; }
+        .tag-green { background: #065f46; color: #6ee7b7; }
+        .tag-yellow { background: #713f12; color: #fde047; }
+        .tag-red { background: #7f1d1d; color: #fca5a5; }
+        .tag-blue { background: #1e3a5f; color: #93c5fd; }
+        .tag-purple { background: #4c1d95; color: #c4b5fd; }
+        .flag-SURGE { background: #7f1d1d; color: #fca5a5; }
+        .flag-DRY { background: #713f12; color: #fde047; }
+        .flag-FLIP { background: #4c1d95; color: #c4b5fd; }
+        .flag-DIVERGENCE { background: #92400e; color: #fbbf24; }
+        .flag-PUT\\+ { background: #be123c; color: #fda4af; }
+        .tag-bomb { background: #991b1b; color: #fca5a5; animation: pulse-bomb 1.5s infinite; }
+        .tag-jackpot { background: #78350f; color: #fbbf24; border: 1px solid #f59e0b; }
+        @keyframes pulse-bomb { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .expand-row { background: #0f172a; }
+        .expand-row td { padding: 8px 12px; }
+        .source-section { border-left: 3px solid; padding-left: 8px; margin-bottom: 6px; }
+        .source-mc { border-color: #4ade80; }
+        .source-uw { border-color: #60a5fa; }
+        .source-et { border-color: #f59e0b; }
+        tr:hover { background: #1e293b; }
+        .source-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .tab-active { border-bottom: 2px solid #60a5fa; color: #60a5fa; }
+        .tab-inactive { color: #94a3b8; cursor: pointer; }
+        .tab-inactive:hover { color: #e2e8f0; }
+        .bar-track { height: 8px; background: #334155; border-radius: 4px; overflow: hidden; position: relative; }
+        .bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+        .autocomplete-list { position: absolute; top: 100%; left: 0; right: 0; background: #1e293b; border: 1px solid #334155; border-radius: 0 0 0.5rem 0.5rem; max-height: 200px; overflow-y: auto; z-index: 100; }
+        .autocomplete-list div { padding: 6px 12px; cursor: pointer; font-size: 0.875rem; }
+        .autocomplete-list div:hover { background: #334155; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const API = 'http://localhost:9180';
+
+function fmt(v, dec=2) {
+    if (v === null || v === undefined) return '-';
+    return typeof v === 'number' ? v.toFixed(dec) : v;
+}
+function fmtK(v) {
+    if (!v) return '-';
+    if (Math.abs(v) >= 1e6) return (v/1e6).toFixed(1)+'M';
+    if (Math.abs(v) >= 1e3) return (v/1e3).toFixed(1)+'K';
+    return v.toFixed(0);
+}
+function pctColor(v) {
+    if (!v) return 'text-slate-400';
+    return v > 0 ? 'text-green-400' : v < 0 ? 'text-red-400' : 'text-slate-400';
+}
+function signalColor(s) {
+    if (!s) return 'text-slate-400';
+    if (s === 'STRONG_CALL') return 'text-green-400 font-bold';
+    if (s === 'CALL') return 'text-green-400';
+    if (s === 'STRONG_PUT') return 'text-red-400 font-bold';
+    if (s === 'PUT') return 'text-red-400';
+    if (s === 'EXHAUSTION' || s === 'FOMO') return 'text-red-400';
+    if (s === 'AVOID' || s === 'BEARISH') return 'text-red-300';
+    if (s === 'ACCUMULATION') return 'text-green-400';
+    if (s === 'QUIET') return 'text-slate-500';
+    return 'text-slate-400';
+}
+
+const JACKPOT_SIGNALS = ['MOONSHOT', 'NEAR_MOONSHOT', 'BREWING_MOON'];
+function sigBadgeClass(name) {
+    if (name === 'BOMB') return 'tag-bomb';
+    if (JACKPOT_SIGNALS.includes(name)) return 'tag-jackpot';
+    if (name === 'FIRST_WHALE') return 'tag-yellow';
+    if (name === 'IGNORED') return 'tag-purple';
+    return 'tag-green';
+}
+
+function Sidebar({active}) {
+    const [collapsed, setCollapsed] = React.useState(false);
+    const w = collapsed ? 'w-14' : 'w-52';
+    const sections = [
+        { label: 'Trade', items: [
+            { name: 'Scanner', href: '/', icon: '\u{1F50D}' },
+            { name: 'Day Trades', href: '/daytrades', icon: '\u26A1' },
+            { name: 'Swing Trades', href: '/trades', icon: '\u{1F4C8}' },
+            { name: 'Flow', href: '/flow', icon: '\u{1F30A}' },
+        ]},
+        { label: 'Data', items: [
+            { name: 'Symbol', href: '/symbol', icon: '\u{1F3AF}' },
+            { name: 'E*Trade', href: '/etrade', icon: '\u{1F4CA}' },
+            { name: 'Calendar', href: '/calendar', icon: '\u{1F4C5}' },
+            { name: 'Upload', href: '/upload', icon: '\u{2B06}' },
+            { name: 'Simulations', href: '/simulations', icon: '\u{1F9EA}' },
+        ]},
+    ];
+    return (
+        <div className={`fixed top-0 left-0 h-full ${w} bg-slate-900 border-r border-slate-700 flex flex-col transition-all duration-200 z-50`}>
+            <div className="flex items-center justify-between px-3 py-4 border-b border-slate-700">
+                {!collapsed && <span className="text-blue-400 font-bold text-sm">Small-Cap Platform</span>}
+                <button onClick={() => setCollapsed(!collapsed)} className="text-slate-400 hover:text-white text-lg">
+                    {collapsed ? '\u{25B6}' : '\u{25C0}'}
+                </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-2">
+                {sections.map(sec => (
+                    <div key={sec.label} className="mb-2">
+                        {!collapsed && <div className="px-4 py-1 text-xs text-slate-500 uppercase tracking-wider">{sec.label}</div>}
+                        {sec.items.map(item => {
+                            const isActive = active === item.href;
+                            return (
+                                <a key={item.href} href={item.href}
+                                   className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors
+                                       ${isActive ? 'bg-slate-800 text-blue-400 border-r-2 border-blue-400' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
+                                    <span className="text-base">{item.icon}</span>
+                                    {!collapsed && <span>{item.name}</span>}
+                                </a>
+                            );
+                        })}
+                    </div>
+                ))}
+            </nav>
+        </div>
+    );
+}
+
+function PIBar({value}) {
+    // value from -1 to +1, center = 0
+    const pct = ((value + 1) / 2) * 100;
+    const color = value > 0.3 ? '#4ade80' : value < -0.3 ? '#f87171' : '#fbbf24';
+    return (
+        <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-500 w-6">-1</span>
+            <div className="bar-track flex-1 relative">
+                <div className="absolute top-0 left-1/2 w-px h-full bg-slate-500 z-10" />
+                <div className="bar-fill" style={{width: pct+'%', background: color}} />
+            </div>
+            <span className="text-xs text-slate-500 w-6">+1</span>
+            <span className="text-sm font-medium w-12 text-right" style={{color}}>{fmt(value, 2)}</span>
+        </div>
+    );
+}
+
+function DCBar({value}) {
+    const pct = Math.min(value, 1) * 100;
+    const color = value > 0.6 ? '#4ade80' : value > 0.3 ? '#fbbf24' : '#94a3b8';
+    return (
+        <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-500 w-6">0</span>
+            <div className="bar-track flex-1">
+                <div className="bar-fill" style={{width: pct+'%', background: color}} />
+            </div>
+            <span className="text-xs text-slate-500 w-6">1</span>
+            <span className="text-sm font-medium w-12 text-right" style={{color}}>{fmt(value, 2)}</span>
+        </div>
+    );
+}
+
+function Sparkline({data, width=200, height=40, color='#60a5fa'}) {
+    if (!data || data.length < 2) return <div className="text-xs text-slate-500">Insufficient data</div>;
+    const vals = [...data].reverse();
+    const min = Math.min(...vals), max = Math.max(...vals);
+    const range = max - min || 1;
+    const pts = vals.map((v, i) => {
+        const x = (i / (vals.length - 1)) * width;
+        const y = height - ((v - min) / range) * (height - 4) - 2;
+        return `${x},${y}`;
+    }).join(' ');
+    return (
+        <svg width={width} height={height} className="inline-block">
+            <polyline points={pts} fill="none" stroke={color} strokeWidth="1.5" />
+            <circle cx={(vals.length-1)/(vals.length-1)*width} cy={height - ((vals[vals.length-1]-min)/range)*(height-4)-2} r="2.5" fill={color} />
+        </svg>
+    );
+}
+
+function SymbolSearch({onSelect}) {
+    const [query, setQuery] = React.useState('');
+    const [suggestions, setSuggestions] = React.useState([]);
+    const [showList, setShowList] = React.useState(false);
+    const timerRef = React.useRef(null);
+
+    const doSearch = (q) => {
+        if (q.length < 1) { setSuggestions([]); return; }
+        clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => {
+            fetch(`${API}/api/symbols/search?q=${q}`).then(r => r.json()).then(d => {
+                setSuggestions(d.symbols || []);
+                setShowList(true);
+            }).catch(() => {});
+        }, 200);
+    };
+
+    const onChange = (e) => {
+        setQuery(e.target.value);
+        doSearch(e.target.value);
+    };
+
+    const pick = (sym) => {
+        setQuery(sym);
+        setShowList(false);
+        onSelect(sym);
+    };
+
+    const onKey = (e) => {
+        if (e.key === 'Enter') {
+            setShowList(false);
+            onSelect(query.trim().toUpperCase());
+        }
+    };
+
+    return (
+        <div className="relative inline-block">
+            <div className="flex items-center gap-2">
+                <input type="text" value={query} onChange={onChange} onKeyDown={onKey}
+                    onFocus={() => suggestions.length && setShowList(true)}
+                    onBlur={() => setTimeout(() => setShowList(false), 150)}
+                    placeholder="Search symbol..."
+                    className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white w-56 focus:border-blue-400 outline-none" />
+                <button onClick={() => { setShowList(false); onSelect(query.trim().toUpperCase()); }}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded text-sm font-medium text-white">Go</button>
+            </div>
+            {showList && suggestions.length > 0 && (
+                <div className="autocomplete-list" style={{width: '14rem'}}>
+                    {suggestions.map(s => <div key={s} onMouseDown={() => pick(s)}>{s}</div>)}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function App() {
+    const [symbol, setSymbol] = React.useState('');
+    const [data, setData] = React.useState(null);
+    const [flow, setFlow] = React.useState(null);
+    const [richHistory, setRichHistory] = React.useState(null);
+    const [loading, setLoading] = React.useState(false);
+    const [error, setError] = React.useState('');
+    const [uwTab, setUwTab] = React.useState('weeklies');
+    const [expandedDates, setExpandedDates] = React.useState({});
+
+    // Read ?s=SYMBOL from URL
+    React.useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('s') || params.get('sym');
+        if (s) {
+            setSymbol(s.toUpperCase());
+            loadSymbol(s.toUpperCase());
+        }
+    }, []);
+
+    const loadSymbol = (sym) => {
+        if (!sym) return;
+        setLoading(true);
+        setError('');
+        setData(null);
+        setFlow(null);
+        setRichHistory(null);
+        setExpandedDates({});
+        // Update URL
+        const url = new URL(window.location);
+        url.searchParams.set('s', sym);
+        window.history.replaceState({}, '', url);
+        document.title = `${sym} - Symbol Detail`;
+
+        Promise.all([
+            fetch(`${API}/api/symbol/${sym}`).then(r => {
+                if (!r.ok) throw new Error(`No data for ${sym}`);
+                return r.json();
+            }),
+            fetch(`${API}/api/symbol/${sym}/flow-history?days=15`).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetch(`${API}/api/history/${sym}?days=30`).then(r => r.ok ? r.json() : null).catch(() => null),
+        ]).then(([detail, flowData, histData]) => {
+            setData(detail);
+            setFlow(flowData);
+            setRichHistory(histData);
+            setLoading(false);
+        }).catch(e => {
+            setError(e.message);
+            setLoading(false);
+        });
+    };
+
+    const onSearch = (sym) => {
+        setSymbol(sym);
+        loadSymbol(sym);
+    };
+
+    const e = data?.enriched || {};
+    const mc = data?.mc;
+    const uwBuckets = data?.uw_buckets || {};
+    const uwSummary = data?.uw_summary || {};
+    const etStrikes = data?.et_strikes || [];
+    const history = data?.history || [];
+    const flowData = flow?.flow || [];
+
+    return (
+        <div className="flex">
+            <Sidebar active="/symbol" />
+            <div className="ml-52 flex-1 min-h-screen">
+                <div className="px-6 py-4">
+                    {/* Search bar */}
+                    <div className="mb-4">
+                        <SymbolSearch onSelect={onSearch} />
+                    </div>
+
+                    {loading && <div className="text-center py-20 text-slate-400">Loading {symbol}...</div>}
+                    {error && <div className="text-center py-20 text-red-400">{error}</div>}
+
+                    {!loading && !error && !data && (
+                        <div className="text-center py-20">
+                            <div className="text-5xl mb-4">🎯</div>
+                            <h2 className="text-xl text-slate-300 mb-2">Symbol Lookup</h2>
+                            <p className="text-slate-500">Search for a symbol or use <code className="text-blue-400">?s=AAPL</code> in the URL</p>
+                        </div>
+                    )}
+
+                    {data && !loading && (
+                        <>
+                            {/* Header card */}
+                            <div className="stat-card mb-4">
+                                <div className="flex items-center gap-4">
+                                    <div>
+                                        <h2 className="text-3xl font-bold text-white">{symbol}</h2>
+                                        <span className="text-sm text-slate-400">{data.date}</span>
+                                    </div>
+                                    <div className="text-right">
+                                        <div className="text-2xl font-bold">${fmt(e.price, 2)}</div>
+                                        <div className={pctColor(e.pct_change)}>{fmt(e.pct_change, 1)}%</div>
+                                    </div>
+                                    <div className="text-center px-4">
+                                        <div className="text-xs text-slate-400">Score</div>
+                                        <div className="text-2xl font-bold text-blue-400">{fmt(e.combined_score, 0)}</div>
+                                    </div>
+                                    <div className="text-center px-4">
+                                        <div className="text-xs text-slate-400">Signal</div>
+                                        <div className={`text-lg font-bold ${signalColor(e.signal)}`}>{e.signal || 'NEUTRAL'}</div>
+                                    </div>
+                                    <div className="flex gap-2 items-center ml-4">
+                                        <span className="text-xs text-slate-400">Sources:</span>
+                                        <span className="source-dot" style={{background: e.has_mc ? '#4ade80' : '#334155'}} title="Market CAP" />
+                                        <span className="source-dot" style={{background: e.has_uw ? '#60a5fa' : '#334155'}} title="Unusual Whales" />
+                                        <span className="source-dot" style={{background: e.has_et ? '#f59e0b' : '#334155'}} title="E*Trade" />
+                                    </div>
+                                    {e.long_edge > 0 && (
+                                        <div className="ml-auto text-center">
+                                            <div className="text-xs text-slate-400">Edge</div>
+                                            <div className="text-xl font-bold text-green-400">{fmt(e.long_edge, 0)}</div>
+                                        </div>
+                                    )}
+                                </div>
+                                {/* Signal badges */}
+                                {e.signals && e.signals.length > 0 && (
+                                    <div className="mt-2 flex flex-wrap gap-1">
+                                        {e.jackpot_pattern && (
+                                            <span className="signal-badge tag-jackpot">{e.jackpot_pattern}</span>
+                                        )}
+                                        {e.is_bomb && !e.jackpot_pattern && (
+                                            <span className="signal-badge tag-bomb">BOMB</span>
+                                        )}
+                                        {e.signals.filter(s => s.signal !== 'BOMB' && !JACKPOT_SIGNALS.includes(s.signal)).map((s, i) => (
+                                            <span key={i} className={`signal-badge ${sigBadgeClass(s.signal)}`}>{s.signal}</span>
+                                        ))}
+                                        {(e.trend_signals || []).map((s, i) => (
+                                            <span key={'t'+i} className="signal-badge tag-blue">{s.signal}</span>
+                                        ))}
+                                    </div>
+                                )}
+                                {e.warnings && e.warnings.length > 0 && (
+                                    <div className="mt-1 flex flex-wrap gap-1">
+                                        {e.warnings.map((w, i) => (
+                                            <span key={i} className="signal-badge tag-yellow">{w.warning}</span>
+                                        ))}
+                                        {(e.bearish_warnings || []).map((w, i) => (
+                                            <span key={'b'+i} className="signal-badge tag-red">{w.warning}</span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Metrics card */}
+                            <div className="stat-card mb-4">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <div className="text-xs text-slate-400 mb-1">Premium Imbalance (PI)</div>
+                                        <PIBar value={e.premium_imbalance || 0} />
+                                    </div>
+                                    <div>
+                                        <div className="text-xs text-slate-400 mb-1">Delta Conviction (DC)</div>
+                                        <DCBar value={e.delta_conviction || 0} />
+                                    </div>
+                                    <div className="flex gap-6">
+                                        <div>
+                                            <div className="text-xs text-slate-400">SMF</div>
+                                            <div className="text-lg font-bold">{fmt(e.smart_money_flow, 2)}</div>
+                                        </div>
+                                        <div>
+                                            <div className="text-xs text-slate-400">Volume Spike</div>
+                                            <div className={`text-lg font-bold ${(e.volume_spike||0) > 2 ? 'text-yellow-400' : 'text-slate-300'}`}>
+                                                {fmt(e.volume_spike, 1)}x
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div className="text-xs text-slate-400">Sigma2</div>
+                                            <div className="text-lg font-bold">{fmt(e.sigma2_pct_change, 1)}%</div>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-6">
+                                        <div>
+                                            <div className="text-xs text-slate-400">MC Score</div>
+                                            <div className="text-lg font-bold text-green-400">{fmt(e.mc_score, 0)}</div>
+                                        </div>
+                                        <div>
+                                            <div className="text-xs text-slate-400">UW Score</div>
+                                            <div className="text-lg font-bold text-blue-400">{fmt(e.uw_score, 0)}</div>
+                                        </div>
+                                        <div>
+                                            <div className="text-xs text-slate-400">ET Score</div>
+                                            <div className="text-lg font-bold text-yellow-400">{fmt(e.et_score, 0)}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Market CAP section */}
+                            {mc && (
+                                <div className="stat-card mb-4">
+                                    <h3 className="text-sm font-bold text-green-400 mb-3 flex items-center gap-2">
+                                        <span className="source-dot" style={{background:'#4ade80'}} /> Market CAP Data
+                                    </h3>
+                                    <div className="grid grid-cols-4 gap-4 text-sm">
+                                        <div><span className="text-slate-400">Call Premium:</span> <span className="text-green-400">${fmtK(mc.call_premium)}</span></div>
+                                        <div><span className="text-slate-400">Put Premium:</span> <span className="text-red-400">${fmtK(mc.put_premium)}</span></div>
+                                        <div><span className="text-slate-400">Call Delta:</span> <span>{fmtK(mc.call_delta)}</span></div>
+                                        <div><span className="text-slate-400">Put Delta:</span> <span>{fmtK(mc.put_delta)}</span></div>
+                                        <div><span className="text-slate-400">Call Gamma:</span> <span>{fmtK(mc.call_gamma)}</span></div>
+                                        <div><span className="text-slate-400">Put Gamma:</span> <span>{fmtK(mc.put_gamma)}</span></div>
+                                        <div><span className="text-slate-400">C/P Ratio:</span> <span className="font-bold">{fmt(mc.call_put_ratio, 2)}</span></div>
+                                        <div><span className="text-slate-400">Volume:</span> <span>{fmtK(mc.volume)} / {fmtK(mc.avg_volume)} avg</span></div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Unusual Whales section */}
+                            {Object.keys(uwSummary).length > 0 && (
+                                <div className="stat-card mb-4">
+                                    <h3 className="text-sm font-bold text-blue-400 mb-3 flex items-center gap-2">
+                                        <span className="source-dot" style={{background:'#60a5fa'}} /> Unusual Whales Trades
+                                    </h3>
+                                    {/* Tabs */}
+                                    <div className="flex gap-4 mb-3 border-b border-slate-700 pb-2">
+                                        {['weeklies','monthly','quarterly','leaps'].map(bkt => {
+                                            const cnt = uwSummary[bkt]?.count || 0;
+                                            if (cnt === 0 && uwTab !== bkt) return null;
+                                            return (
+                                                <button key={bkt} onClick={() => setUwTab(bkt)}
+                                                    className={`text-sm pb-1 ${uwTab === bkt ? 'tab-active' : 'tab-inactive'}`}>
+                                                    {bkt.charAt(0).toUpperCase()+bkt.slice(1)}
+                                                    {cnt > 0 && <span className="ml-1 text-xs bg-slate-700 px-1.5 py-0.5 rounded-full">{cnt}</span>}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    {/* Summary for active tab */}
+                                    {uwSummary[uwTab] && (
+                                        <div className="flex gap-6 mb-3 text-sm">
+                                            <span>Trades: <b>{uwSummary[uwTab].count}</b></span>
+                                            <span>Premium: <b className="text-green-400">${fmtK(uwSummary[uwTab].total_premium)}</b></span>
+                                            <span className="text-green-400">Bullish: {uwSummary[uwTab].bullish}</span>
+                                            <span className="text-red-400">Bearish: {uwSummary[uwTab].bearish}</span>
+                                        </div>
+                                    )}
+                                    {/* Trade table */}
+                                    <div className="overflow-auto" style={{maxHeight: 300}}>
+                                        <table className="w-full text-xs border-collapse">
+                                            <thead>
+                                                <tr className="bg-slate-800 text-slate-400">
+                                                    <th className="px-2 py-1 text-left">Time</th>
+                                                    <th className="px-2 py-1 text-left">Side</th>
+                                                    <th className="px-2 py-1 text-right">Strike</th>
+                                                    <th className="px-2 py-1 text-left">Type</th>
+                                                    <th className="px-2 py-1 text-left">Expiry</th>
+                                                    <th className="px-2 py-1 text-right">DTE</th>
+                                                    <th className="px-2 py-1 text-right">Premium</th>
+                                                    <th className="px-2 py-1 text-right">Vol</th>
+                                                    <th className="px-2 py-1 text-left">Bias</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {(uwBuckets[uwTab] || []).map((t, i) => (
+                                                    <tr key={i} className="border-b border-slate-800">
+                                                        <td className="px-2 py-1">{t.trade_time || '-'}</td>
+                                                        <td className="px-2 py-1">{t.side || '-'}</td>
+                                                        <td className="px-2 py-1 text-right">${fmt(t.strike, 1)}</td>
+                                                        <td className="px-2 py-1">{t.option_type || '-'}</td>
+                                                        <td className="px-2 py-1">{t.expiry || '-'}</td>
+                                                        <td className="px-2 py-1 text-right">{t.dte}</td>
+                                                        <td className="px-2 py-1 text-right text-green-400">${fmtK(t.premium)}</td>
+                                                        <td className="px-2 py-1 text-right">{fmtK(t.volume)}</td>
+                                                        <td className={`px-2 py-1 ${(t.bearish_or_bullish||'').toUpperCase()==='BULLISH' ? 'text-green-400' : (t.bearish_or_bullish||'').toUpperCase()==='BEARISH' ? 'text-red-400' : ''}`}>
+                                                            {(t.bearish_or_bullish || '-').toUpperCase()}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                                {(uwBuckets[uwTab] || []).length === 0 && (
+                                                    <tr><td colSpan={9} className="text-center text-slate-500 py-4">No trades in this bucket</td></tr>
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* E*Trade section */}
+                            {etStrikes.length > 0 && (
+                                <div className="stat-card mb-4">
+                                    <h3 className="text-sm font-bold text-yellow-400 mb-3 flex items-center gap-2">
+                                        <span className="source-dot" style={{background:'#f59e0b'}} /> E*Trade Strike Ladder
+                                    </h3>
+                                    <div className="overflow-auto" style={{maxHeight: 300}}>
+                                        <table className="w-full text-xs border-collapse">
+                                            <thead>
+                                                <tr className="bg-slate-800 text-slate-400">
+                                                    <th className="px-2 py-1 text-right">Strike</th>
+                                                    <th className="px-2 py-1 text-left">Type</th>
+                                                    <th className="px-2 py-1 text-left">Expiry</th>
+                                                    <th className="px-2 py-1 text-right">Volume</th>
+                                                    <th className="px-2 py-1 text-right">$ Vol</th>
+                                                    <th className="px-2 py-1 text-right">CVR</th>
+                                                    <th className="px-2 py-1 text-right">Bid</th>
+                                                    <th className="px-2 py-1 text-right">Ask</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {etStrikes.map((s, i) => (
+                                                    <tr key={i} className="border-b border-slate-800">
+                                                        <td className="px-2 py-1 text-right">${fmt(s.strike, 1)}</td>
+                                                        <td className={`px-2 py-1 ${s.option_type==='CALL'||s.option_type==='C' ? 'text-green-400' : 'text-red-400'}`}>{s.option_type}</td>
+                                                        <td className="px-2 py-1">{s.expiry || '-'}</td>
+                                                        <td className="px-2 py-1 text-right">{fmtK(s.option_volume)}</td>
+                                                        <td className="px-2 py-1 text-right text-green-400">${fmtK(s.option_dollar_volume)}</td>
+                                                        <td className="px-2 py-1 text-right font-bold">{fmt(s.call_volume_ratio, 1)}x</td>
+                                                        <td className="px-2 py-1 text-right">${fmt(s.bid, 2)}</td>
+                                                        <td className="px-2 py-1 text-right">${fmt(s.ask, 2)}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Sparkline charts */}
+                            {history.length >= 3 && (
+                                <div className="stat-card mb-4">
+                                    <h3 className="text-sm font-bold text-slate-300 mb-3">30-Day Trends</h3>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <div className="text-xs text-slate-400 mb-1">Price</div>
+                                            <Sparkline data={history.map(h => h.price)} color="#60a5fa" width={300} height={50} />
+                                        </div>
+                                        <div>
+                                            <div className="text-xs text-slate-400 mb-1">Score</div>
+                                            <Sparkline data={history.map(h => h.combined_score)} color="#4ade80" width={300} height={50} />
+                                        </div>
+                                        <div>
+                                            <div className="text-xs text-slate-400 mb-1">PI</div>
+                                            <Sparkline data={history.map(h => h.pi)} color="#fbbf24" width={300} height={50} />
+                                        </div>
+                                        <div>
+                                            <div className="text-xs text-slate-400 mb-1">DC</div>
+                                            <Sparkline data={history.map(h => h.dc)} color="#c084fc" width={300} height={50} />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Flow history table */}
+                            {flowData.length > 0 && (
+                                <div className="stat-card mb-4">
+                                    <h3 className="text-sm font-bold text-slate-300 mb-3">Flow History (15 days)</h3>
+                                    <div className="overflow-auto">
+                                        <table className="w-full text-xs border-collapse">
+                                            <thead>
+                                                <tr className="bg-slate-800 text-slate-400">
+                                                    <th className="px-2 py-1 text-left">Date</th>
+                                                    <th className="px-2 py-1 text-right">Price</th>
+                                                    <th className="px-2 py-1 text-right">%Chg</th>
+                                                    <th className="px-2 py-1 text-right">PI</th>
+                                                    <th className="px-2 py-1 text-right">DC</th>
+                                                    <th className="px-2 py-1 text-right">Vol</th>
+                                                    <th className="px-2 py-1 text-right">Whales</th>
+                                                    <th className="px-2 py-1 text-right">Call $</th>
+                                                    <th className="px-2 py-1 text-right">Put $</th>
+                                                    <th className="px-2 py-1 text-left">Flags</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {flowData.map((f, i) => (
+                                                    <tr key={i} className="border-b border-slate-800">
+                                                        <td className="px-2 py-1">{f.date}</td>
+                                                        <td className="px-2 py-1 text-right">${fmt(f.price, 2)}</td>
+                                                        <td className={`px-2 py-1 text-right ${pctColor(f.pct_change)}`}>{fmt(f.pct_change, 1)}%</td>
+                                                        <td className={`px-2 py-1 text-right ${f.pi > 0.2 ? 'text-green-400' : f.pi < -0.2 ? 'text-red-400' : ''}`}>{fmt(f.pi, 2)}</td>
+                                                        <td className={`px-2 py-1 text-right ${f.dc > 0.5 ? 'text-green-400' : ''}`}>{fmt(f.dc, 2)}</td>
+                                                        <td className={`px-2 py-1 text-right ${f.volume_spike > 2 ? 'text-yellow-400 font-bold' : ''}`}>{fmt(f.volume_spike, 1)}x</td>
+                                                        <td className="px-2 py-1 text-right">{f.whales || '-'}</td>
+                                                        <td className="px-2 py-1 text-right text-green-400">{fmtK(f.call_prem)}</td>
+                                                        <td className="px-2 py-1 text-right text-red-400">{fmtK(f.put_prem)}</td>
+                                                        <td className="px-2 py-1">
+                                                            {f.flags.map((fl, j) => (
+                                                                <span key={j} className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold mr-1 flag-${fl}`}>{fl}</span>
+                                                            ))}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Full history table with expandable source data */}
+                            {(() => {
+                                const rh = richHistory?.history || [];
+                                const rhByDate = {};
+                                rh.forEach(h => { rhByDate[h.upload_date] = h; });
+                                const toggleDate = (d) => setExpandedDates(prev => ({...prev, [d]: !prev[d]}));
+
+                                return history.length > 0 && (
+                                <div className="stat-card mb-4">
+                                    <h3 className="text-sm font-bold text-slate-300 mb-3">Full History ({history.length} days) — click row to expand source data</h3>
+                                    <div className="overflow-auto" style={{maxHeight: 600}}>
+                                        <table className="w-full text-xs border-collapse">
+                                            <thead className="sticky top-0">
+                                                <tr className="bg-slate-800 text-slate-400">
+                                                    <th className="px-2 py-1 text-left">Date</th>
+                                                    <th className="px-2 py-1 text-right">Price</th>
+                                                    <th className="px-2 py-1 text-right">%Chg</th>
+                                                    <th className="px-2 py-1 text-right">Score</th>
+                                                    <th className="px-2 py-1 text-left">Signal</th>
+                                                    <th className="px-2 py-1 text-right">Edge</th>
+                                                    <th className="px-2 py-1 text-right">PI</th>
+                                                    <th className="px-2 py-1 text-right">DC</th>
+                                                    <th className="px-2 py-1 text-right">Vol</th>
+                                                    <th className="px-2 py-1 text-right" title="Market Cap score">MC</th>
+                                                    <th className="px-2 py-1 text-right" title="Unusual Whales score">UW</th>
+                                                    <th className="px-2 py-1 text-right" title="E*Trade score">ET</th>
+                                                    <th className="px-2 py-1 text-right">Whales</th>
+                                                    <th className="px-2 py-1 text-right" title="UW Bullish %">Bull%</th>
+                                                    <th className="px-2 py-1 text-right" title="E*Trade CVR">CVR</th>
+                                                    <th className="px-2 py-1 text-right" title="Sigma 2% expected move">S2%</th>
+                                                    <th className="px-2 py-1 text-center">Sources</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {history.map((h, i) => {
+                                                    const rd = rhByDate[h.date] || {};
+                                                    const hasSources = rd.mc_data || (rd.uw_trades && rd.uw_trades.length) || (rd.et_trades && rd.et_trades.length);
+                                                    const isOpen = expandedDates[h.date];
+                                                    return (
+                                                    <React.Fragment key={i}>
+                                                    <tr className={`border-b border-slate-800 ${hasSources ? 'cursor-pointer' : ''}`}
+                                                        onClick={() => hasSources && toggleDate(h.date)}>
+                                                        <td className="px-2 py-1">
+                                                            {hasSources && <span className="mr-1 text-slate-500">{isOpen ? '\u25BC' : '\u25B6'}</span>}
+                                                            {h.date}
+                                                        </td>
+                                                        <td className="px-2 py-1 text-right">${fmt(h.price, 2)}</td>
+                                                        <td className={`px-2 py-1 text-right ${pctColor(h.pct_change)}`}>{fmt(h.pct_change, 1)}%</td>
+                                                        <td className="px-2 py-1 text-right font-bold">{fmt(h.combined_score, 0)}</td>
+                                                        <td className={`px-2 py-1 ${signalColor(h.signal)}`}>{h.signal || '-'}</td>
+                                                        <td className={`px-2 py-1 text-right ${(h.long_score||0) >= 60 ? 'text-green-400 font-bold' : (h.long_score||0) >= 40 ? 'text-yellow-300' : 'text-slate-400'}`}>{fmt(h.long_score, 0)}</td>
+                                                        <td className={`px-2 py-1 text-right ${h.pi > 0.2 ? 'text-green-400' : h.pi < -0.2 ? 'text-red-400' : ''}`}>{fmt(h.pi, 2)}</td>
+                                                        <td className={`px-2 py-1 text-right ${h.dc > 0.5 ? 'text-green-400' : ''}`}>{fmt(h.dc, 2)}</td>
+                                                        <td className={`px-2 py-1 text-right ${h.volume_spike > 2 ? 'text-yellow-400' : ''}`}>{fmt(h.volume_spike, 1)}x</td>
+                                                        <td className="px-2 py-1 text-right">{h.mc_score || '-'}</td>
+                                                        <td className="px-2 py-1 text-right">{h.uw_score || '-'}</td>
+                                                        <td className="px-2 py-1 text-right">{h.et_score || '-'}</td>
+                                                        <td className="px-2 py-1 text-right">{h.uw_whale_count || '-'}</td>
+                                                        <td className={`px-2 py-1 text-right ${(h.uw_bullish_pct||0) > 60 ? 'text-green-400' : (h.uw_bullish_pct||0) < 40 ? 'text-red-400' : ''}`}>{h.uw_bullish_pct ? fmt(h.uw_bullish_pct, 0) + '%' : '-'}</td>
+                                                        <td className={`px-2 py-1 text-right ${(h.et_cvr||0) >= 5 ? 'text-orange-400 font-bold' : (h.et_cvr||0) >= 3 ? 'text-yellow-400' : ''}`}>{h.et_cvr ? fmt(h.et_cvr, 1) + 'x' : '-'}</td>
+                                                        <td className="px-2 py-1 text-right">{h.sigma2 ? fmt(h.sigma2, 1) + '%' : '-'}</td>
+                                                        <td className="px-2 py-1 text-center">
+                                                            <span className="source-dot mr-0.5" style={{background: h.has_mc ? '#4ade80' : '#334155'}} title="MC" />
+                                                            <span className="source-dot mr-0.5" style={{background: h.has_uw ? '#60a5fa' : '#334155'}} title="UW" />
+                                                            <span className="source-dot" style={{background: h.has_et ? '#f59e0b' : '#334155'}} title="ET" />
+                                                        </td>
+                                                    </tr>
+                                                    {isOpen && hasSources && (
+                                                    <tr className="expand-row">
+                                                        <td colSpan={17} className="px-4 py-2">
+                                                            {/* MC Data */}
+                                                            {rd.mc_data && (
+                                                                <div className="source-section source-mc mb-2">
+                                                                    <div className="text-xs font-bold text-green-400 mb-1">Market CAP</div>
+                                                                    <div className="grid grid-cols-4 gap-x-4 gap-y-1 text-xs">
+                                                                        <div><span className="text-slate-500">Call Prem:</span> <span className="text-green-400">{fmtK(rd.mc_data.call_premium)}</span></div>
+                                                                        <div><span className="text-slate-500">Put Prem:</span> <span className="text-red-400">{fmtK(rd.mc_data.put_premium)}</span></div>
+                                                                        <div><span className="text-slate-500">Call Delta:</span> {fmtK(rd.mc_data.call_delta)}</div>
+                                                                        <div><span className="text-slate-500">Put Delta:</span> {fmtK(rd.mc_data.put_delta)}</div>
+                                                                        <div><span className="text-slate-500">Call Gamma:</span> {fmtK(rd.mc_data.call_gamma)}</div>
+                                                                        <div><span className="text-slate-500">Put Gamma:</span> {fmtK(rd.mc_data.put_gamma)}</div>
+                                                                        <div><span className="text-slate-500">Volume:</span> {fmtK(rd.mc_data.volume)}</div>
+                                                                        <div><span className="text-slate-500">Sigma2:</span> {fmt(rd.mc_data.sigma2_pct_change, 1)}%</div>
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                            {/* UW Trades */}
+                                                            {rd.uw_trades && rd.uw_trades.length > 0 && (
+                                                                <div className="source-section source-uw mb-2">
+                                                                    <div className="text-xs font-bold text-blue-400 mb-1">Unusual Whales ({rd.uw_trades.length} trades)</div>
+                                                                    <table className="w-full text-xs">
+                                                                        <thead><tr className="text-slate-500">
+                                                                            <th className="text-left pr-2">Side</th>
+                                                                            <th className="text-left pr-2">Type</th>
+                                                                            <th className="text-right pr-2">Strike</th>
+                                                                            <th className="text-right pr-2">Premium</th>
+                                                                            <th className="text-right pr-2">DTE</th>
+                                                                            <th className="text-left">Bias</th>
+                                                                        </tr></thead>
+                                                                        <tbody>
+                                                                        {rd.uw_trades.slice(0, 5).map((t, ti) => (
+                                                                            <tr key={ti}>
+                                                                                <td className="pr-2">{t.side}</td>
+                                                                                <td className="pr-2">{t.option_type}</td>
+                                                                                <td className="text-right pr-2">${fmt(t.strike, 1)}</td>
+                                                                                <td className="text-right pr-2">{fmtK(t.premium)}</td>
+                                                                                <td className="text-right pr-2">{t.dte || '-'}</td>
+                                                                                <td className={(t.bearish_or_bullish||'').toUpperCase() === 'BULLISH' ? 'text-green-400' : (t.bearish_or_bullish||'').toUpperCase() === 'BEARISH' ? 'text-red-400' : ''}>
+                                                                                    {(t.bearish_or_bullish || '-').toUpperCase()}
+                                                                                </td>
+                                                                            </tr>
+                                                                        ))}
+                                                                        </tbody>
+                                                                    </table>
+                                                                    {rd.uw_trades.length > 5 && <div className="text-slate-500 text-xs mt-1">+{rd.uw_trades.length - 5} more</div>}
+                                                                </div>
+                                                            )}
+                                                            {/* ET Trades */}
+                                                            {rd.et_trades && rd.et_trades.length > 0 && (
+                                                                <div className="source-section source-et">
+                                                                    <div className="text-xs font-bold text-amber-400 mb-1">E*Trade ({rd.et_trades.length} entries)</div>
+                                                                    <table className="w-full text-xs">
+                                                                        <thead><tr className="text-slate-500">
+                                                                            <th className="text-left pr-2">Type</th>
+                                                                            <th className="text-right pr-2">Strike</th>
+                                                                            <th className="text-right pr-2">$ Vol</th>
+                                                                            <th className="text-right pr-2">CVR</th>
+                                                                            <th className="text-right">Opt Vol</th>
+                                                                        </tr></thead>
+                                                                        <tbody>
+                                                                        {rd.et_trades.slice(0, 5).map((t, ti) => (
+                                                                            <tr key={ti}>
+                                                                                <td className="pr-2">{t.option_type || '-'}</td>
+                                                                                <td className="text-right pr-2">${fmt(t.strike, 1)}</td>
+                                                                                <td className="text-right pr-2">{fmtK(t.option_dollar_volume)}</td>
+                                                                                <td className="text-right pr-2">{fmt(t.call_volume_ratio, 1)}</td>
+                                                                                <td className="text-right">{fmtK(t.option_volume)}</td>
+                                                                            </tr>
+                                                                        ))}
+                                                                        </tbody>
+                                                                    </table>
+                                                                    {rd.et_trades.length > 5 && <div className="text-slate-500 text-xs mt-1">+{rd.et_trades.length - 5} more</div>}
+                                                                </div>
+                                                            )}
+                                                            {!rd.mc_data && !(rd.uw_trades && rd.uw_trades.length) && !(rd.et_trades && rd.et_trades.length) && (
+                                                                <div className="text-xs text-slate-500">No source data for this date</div>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                    )}
+                                                    </React.Fragment>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                );
+                            })()}
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

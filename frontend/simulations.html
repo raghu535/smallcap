@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small-Cap Simulations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .tab-active { border-bottom: 2px solid #60a5fa; color: #60a5fa; }
+        .tab-inactive { color: #94a3b8; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { padding: 4px 8px; border: 1px solid #334155; font-size: 0.8rem; }
+        th { background: #1e293b; color: #94a3b8; position: sticky; top: 0; z-index: 1; cursor: pointer; }
+        th:hover { background: #334155; }
+        td { background: #0f172a; }
+        .cell-positive { background: #064e3b !important; color: #6ee7b7; }
+        .cell-negative { background: #450a0a !important; color: #fca5a5; }
+        .cell-strong-pos { background: #065f46 !important; color: #34d399; font-weight: bold; }
+        .cell-strong-neg { background: #7f1d1d !important; color: #ef4444; font-weight: bold; }
+        .cell-neutral { background: #1e293b !important; color: #94a3b8; }
+        .section-title { background: #1e3a5f; color: #93c5fd; padding: 8px 12px; font-weight: bold; font-size: 0.9rem; margin-top: 16px; border-radius: 4px; }
+        .baseline-row { background: #713f12 !important; }
+        .baseline-row td { background: #713f12 !important; color: #fde047; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const API = 'http://localhost:9180';
+
+const TABS = [
+    {id: 'backtest', label: 'Backtest', endpoint: '/api/sim/backtest', desc: '17 sections: score, signal, PI, DC, volume, whales, greeks, combos'},
+    {id: 'timeframes', label: 'Timeframes', endpoint: '/api/sim/timeframes', desc: '1D/3D/5D/10D/20D/YTD returns per metric'},
+    {id: 'gamma', label: 'Gamma Deep', endpoint: '/api/sim/gamma', desc: 'Gamma positioning, G/D ratio, squeeze, spike detection'},
+    {id: 'whale-exec', label: 'Whale Exec', endpoint: '/api/sim/whale-exec', desc: 'BID/ASK, premium vs theo, trade size, execution patterns'},
+    {id: 'multiday', label: 'Multi-Day', endpoint: '/api/sim/multiday', desc: 'Score momentum, whale streaks, volume transitions, combos'},
+    {id: 'dte', label: 'DTE Analysis', endpoint: '/api/sim/dte', desc: 'ET+UW DTE buckets, agreement, optimal hold'},
+    {id: 'divergence', label: 'Divergence', endpoint: '/api/sim/divergence', desc: 'Flow/price, whale/retail, IV, day-of-week, correlations'},
+    {id: 'regime', label: 'Regime', endpoint: '/api/sim/regime', desc: 'Market regime impact, breadth, IV context, pre-jackpot'},
+];
+
+function Sidebar({active}) {
+    const [collapsed, setCollapsed] = React.useState(false);
+    const w = collapsed ? 'w-14' : 'w-52';
+    const sections = [
+        { label: 'Trade', items: [
+            { name: 'Scanner', href: '/', icon: '\u{1F50D}' },
+            { name: 'Day Trades', href: '/daytrades', icon: '\u26A1' },
+            { name: 'Swing Trades', href: '/trades', icon: '\u{1F4C8}' },
+            { name: 'Flow', href: '/flow', icon: '\u{1F30A}' },
+        ]},
+        { label: 'Data', items: [
+            { name: 'Symbol', href: '/symbol', icon: '\u{1F3AF}' },
+            { name: 'E*Trade', href: '/etrade', icon: '\u{1F4CA}' },
+            { name: 'Calendar', href: '/calendar', icon: '\u{1F4C5}' },
+            { name: 'Upload', href: '/upload', icon: '\u{2B06}' },
+            { name: 'Simulations', href: '/simulations', icon: '\u{1F9EA}' },
+        ]},
+    ];
+    return (
+        <div className={`fixed top-0 left-0 h-full ${w} bg-slate-900 border-r border-slate-700 flex flex-col transition-all duration-200 z-50`}>
+            <div className="flex items-center justify-between px-3 py-4 border-b border-slate-700">
+                {!collapsed && <span className="text-blue-400 font-bold text-sm">Small-Cap Platform</span>}
+                <button onClick={() => setCollapsed(!collapsed)} className="text-slate-400 hover:text-white text-lg">
+                    {collapsed ? '\u{25B6}' : '\u{25C0}'}
+                </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-2">
+                {sections.map(sec => (
+                    <div key={sec.label} className="mb-2">
+                        {!collapsed && <div className="px-4 py-1 text-xs text-slate-500 uppercase tracking-wider">{sec.label}</div>}
+                        {sec.items.map(item => {
+                            const isActive = active === item.href;
+                            return (
+                                <a key={item.href} href={item.href}
+                                   className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors
+                                       ${isActive ? 'bg-slate-800 text-blue-400 border-r-2 border-blue-400' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
+                                    <span className="text-base">{item.icon}</span>
+                                    {!collapsed && <span>{item.name}</span>}
+                                </a>
+                            );
+                        })}
+                    </div>
+                ))}
+            </nav>
+        </div>
+    );
+}
+
+function colorCell(val) {
+    if (val === null || val === undefined || val === '' || val === '-') return 'cell-neutral';
+    const s = String(val).replace(/[%$,x]/g, '').trim();
+    const n = parseFloat(s);
+    if (isNaN(n)) return '';
+    if (n > 10) return 'cell-strong-pos';
+    if (n > 0) return 'cell-positive';
+    if (n < -5) return 'cell-strong-neg';
+    if (n < 0) return 'cell-negative';
+    return 'cell-neutral';
+}
+
+function SimSection({section, minN}) {
+    const [sortCol, setSortCol] = React.useState(-1);
+    const [sortAsc, setSortAsc] = React.useState(false);
+
+    if (!section || !section.header) return null;
+
+    const handleSort = (colIdx) => {
+        if (sortCol === colIdx) {
+            setSortAsc(!sortAsc);
+        } else {
+            setSortCol(colIdx);
+            setSortAsc(false);
+        }
+    };
+
+    let rows = [...(section.rows || [])];
+
+    // Filter by min N
+    if (minN > 0 && section.header) {
+        const nIdx = section.header.findIndex(h => h && h.toLowerCase().includes('n') && h.length < 5);
+        if (nIdx >= 0) {
+            rows = rows.filter(r => {
+                const v = parseFloat(String(r[nIdx] || '0').replace(/[,]/g, ''));
+                return isNaN(v) || v >= minN;
+            });
+        }
+    }
+
+    // Sort
+    if (sortCol >= 0) {
+        rows.sort((a, b) => {
+            const av = parseFloat(String(a[sortCol] || '0').replace(/[%$,x]/g, ''));
+            const bv = parseFloat(String(b[sortCol] || '0').replace(/[%$,x]/g, ''));
+            if (isNaN(av) && isNaN(bv)) return 0;
+            if (isNaN(av)) return 1;
+            if (isNaN(bv)) return -1;
+            return sortAsc ? av - bv : bv - av;
+        });
+    }
+
+    return (
+        <div className="mb-4">
+            <div className="section-title">{section.title} ({rows.length} rows)</div>
+            <div className="overflow-x-auto max-h-96 overflow-y-auto">
+                <table>
+                    <thead>
+                        <tr>
+                            {section.header.map((h, i) => (
+                                <th key={i} onClick={() => handleSort(i)}>
+                                    {h} {sortCol === i ? (sortAsc ? ' ^' : ' v') : ''}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map((row, ri) => (
+                            <tr key={ri} className={ri === 0 ? '' : ''}>
+                                {row.map((cell, ci) => {
+                                    // Color cells that look like returns or percentages
+                                    const isReturnCol = section.header[ci] &&
+                                        (section.header[ci].toLowerCase().includes('ret') ||
+                                         section.header[ci].toLowerCase().includes('avg') ||
+                                         section.header[ci].toLowerCase().includes('edge') ||
+                                         section.header[ci].toLowerCase().includes('5d') ||
+                                         section.header[ci].toLowerCase().includes('1d') ||
+                                         section.header[ci].toLowerCase().includes('10d'));
+                                    return (
+                                        <td key={ci} className={isReturnCol ? colorCell(cell) : ''}>
+                                            {cell}
+                                        </td>
+                                    );
+                                })}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+function ExportButton({sections, tabName}) {
+    const exportCsv = (section) => {
+        if (!section.header || !section.rows) return;
+        const lines = [section.header.join(',')];
+        section.rows.forEach(r => lines.push(r.map(c => `"${c || ''}"`).join(',')));
+        const blob = new Blob([lines.join('\n')], {type: 'text/csv'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${tabName}_${section.title || 'data'}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
+    return (
+        <div className="flex gap-2 flex-wrap">
+            {sections.map((s, i) => (
+                <button key={i} onClick={() => exportCsv(s)}
+                    className="px-2 py-1 bg-slate-700 hover:bg-slate-600 rounded text-xs text-slate-300">
+                    Export: {s.title?.slice(0, 30) || 'Section'}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function App() {
+    const [activeTab, setActiveTab] = React.useState('backtest');
+    const [tabData, setTabData] = React.useState({});
+    const [loading, setLoading] = React.useState(false);
+    const [minN, setMinN] = React.useState(10);
+    const [stale, setStale] = React.useState(null);
+
+    React.useEffect(() => {
+        const now = new Date(); const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+        fetch(`${API}/health`).then(r => r.json()).then(d => {
+            setStale(!(d.recent_dates || []).includes(today));
+        }).catch(() => {});
+    }, []);
+
+    const loadTab = (tabId, forceReload = false) => {
+        if (tabData[tabId] && !forceReload) return;
+        setLoading(true);
+        const tab = TABS.find(t => t.id === tabId);
+        fetch(`${API}${tab.endpoint}`).then(r => r.json()).then(d => {
+            setTabData(prev => ({...prev, [tabId]: d}));
+            setLoading(false);
+        }).catch(e => {
+            console.error(e);
+            setTabData(prev => ({...prev, [tabId]: {error: e.message}}));
+            setLoading(false);
+        });
+    };
+
+    React.useEffect(() => { loadTab(activeTab); }, [activeTab]);
+
+    const currentData = tabData[activeTab];
+    const sections = currentData?.sections || [];
+    const currentTab = TABS.find(t => t.id === activeTab);
+
+    return (
+        <div className="flex">
+            <Sidebar active="/simulations" />
+            <div className="ml-52 flex-1 min-h-screen">
+
+            {/* Tab Bar */}
+            <div className="px-6 pt-3 flex flex-wrap items-center gap-4 border-b border-slate-700">
+                {TABS.map(t => (
+                    <button key={t.id}
+                        onClick={() => { setActiveTab(t.id); loadTab(t.id); }}
+                        className={`pb-2 px-1 text-sm font-medium whitespace-nowrap ${activeTab === t.id ? 'tab-active' : 'tab-inactive'}`}>
+                        {t.label}
+                    </button>
+                ))}
+            </div>
+
+            {/* Tab description + controls */}
+            <div className="px-6 py-2 flex items-center gap-4">
+                <span className="text-xs text-slate-500">{currentTab?.desc}</span>
+                <button onClick={() => loadTab(activeTab, true)}
+                    className="ml-auto px-3 py-1 bg-slate-700 hover:bg-slate-600 rounded text-xs text-slate-300">
+                    Reload
+                </button>
+                <label className="text-xs text-slate-400">
+                    Min N:
+                    <input type="number" value={minN} onChange={e => setMinN(+e.target.value)}
+                        className="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-white w-16 ml-1 text-xs" />
+                </label>
+            </div>
+
+            {/* Content */}
+            <div className="px-6 py-2">
+                {loading && <div className="text-center text-slate-400 py-8">Loading simulation data...</div>}
+
+                {currentData?.error && (
+                    <div className="bg-red-900 border border-red-700 rounded p-4 text-red-300">
+                        {currentData.error}
+                    </div>
+                )}
+
+                {sections.length > 0 && (
+                    <div className="mb-4">
+                        <ExportButton sections={sections} tabName={activeTab} />
+                    </div>
+                )}
+
+                {sections.length === 0 && !loading && !currentData?.error && (
+                    <div className="text-center text-slate-500 py-8">
+                        No simulation data available. Run analysis scripts to generate results.
+                        <div className="text-xs mt-2">
+                            Expected file: _smallcap_*_results.txt in the main backend directory
+                        </div>
+                    </div>
+                )}
+
+                {sections.map((section, i) => (
+                    <SimSection key={i} section={section} minN={minN} />
+                ))}
+            </div>
+            </div>
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

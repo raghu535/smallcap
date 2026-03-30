@@ -1,0 +1,1241 @@
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [44564] using StatReload
+INFO:     Started server process [44204]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:50312 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56126 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58258 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50624 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52331 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54550 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55661 - "GET / HTTP/1.1" 200 OK
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [48064] using StatReload
+INFO:     Started server process [7944]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:57875 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49273 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61297 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58844 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53733 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50063 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51411 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53850 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58877 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61012 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62735 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56812 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53025 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65328 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49817 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53033 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63924 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49434 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57627 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55206 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54576 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52418 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53982 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49589 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61138 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56620 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56502 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64447 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64003 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61967 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54095 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49317 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57385 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62042 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55157 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53956 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57738 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60105 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63807 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59142 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65363 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51823 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62122 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49262 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63516 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64262 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63500 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64685 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54191 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57060 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51450 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64541 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62256 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62293 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63817 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54294 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65532 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63871 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62922 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57775 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53392 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56341 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62883 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53673 - "GET / HTTP/1.1" 200 OK
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [13308] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [64820] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [65524] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [63968] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [100012] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [25520] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [32128] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [58696] using StatReload
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\__main__.py", line 4, in <module>
+    uvicorn.main()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1406, in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1269, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 824, in invoke
+    return callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 424, in main
+    run(
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 589, in run
+    ChangeReload(config, target=server.run, sockets=[sock]).run()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 59, in run
+    self.restart()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 47, in restart
+    return super().restart()
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 91, in restart
+    os.kill(self.process.pid, signal.CTRL_C_EVENT)
+OSError: [WinError 6] The handle is invalid
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [8176] using StatReload
+WARNING:  StatReload detected changes in 'run_query.py'. Reloading...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\__main__.py", line 4, in <module>
+    uvicorn.main()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1406, in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1269, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 824, in invoke
+    return callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 424, in main
+    run(
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 589, in run
+    ChangeReload(config, target=server.run, sockets=[sock]).run()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 59, in run
+    self.restart()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 47, in restart
+    return super().restart()
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 91, in restart
+    os.kill(self.process.pid, signal.CTRL_C_EVENT)
+OSError: [WinError 6] The handle is invalid
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [10288] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [7760] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [48048] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [9092] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [33624] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [10900] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [28408] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [20420] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [39684] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [41520] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [13196] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [40896] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [51560] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [36860] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [41960] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [47540] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [36124] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [37780] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [18736] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [27404] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [31876] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [24840] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [48332] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [17096] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [13544] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [41624] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [15488] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [1432] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [47588] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [20632] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [48648] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [38692] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [29728] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [43624] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [48524] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [47668] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [51832] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [51704] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [50144] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [8944] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [38288] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [12220] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [47976] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [43788] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [31440] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [17896] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [37484] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [26596] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [41416] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [36100] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [48656] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [11564] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [21232] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [7916] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [40128] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [51960] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [10084] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [37600] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [47460] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [49072] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [51876] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [34876] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [23300] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [45864] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [29052] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [20776] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [49692] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [40300] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [48016] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [39976] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [19708] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [45928] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [21772] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [39292] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [25700] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [6320] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [18636] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [7740] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [32436] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [33012] using StatReload
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\__main__.py", line 4, in <module>
+    uvicorn.main()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1406, in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1269, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 824, in invoke
+    return callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 424, in main
+    run(
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 589, in run
+    ChangeReload(config, target=server.run, sockets=[sock]).run()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 59, in run
+    self.restart()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 47, in restart
+    return super().restart()
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 91, in restart
+    os.kill(self.process.pid, signal.CTRL_C_EVENT)
+OSError: [WinError 6] The handle is invalid
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [85044] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [35660] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [57444] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [151036] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [125092] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [32740] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [61444] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [139736] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [122764] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [135912] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [63080] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [73492] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [45028] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [156332] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [68280] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [63060] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [62164] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [49404] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [135824] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [64860] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [63888] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [53376] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [141012] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [152008] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [57804] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [102340] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [54812] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [65300] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [38852] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [118744] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [91996] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [96380] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [29884] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [32392] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [33408] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [35688] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [33672] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [29252] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [5024] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [33240] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [37284] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [31268] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [14112] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [38184] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [32968] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [41196] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [43192] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [43068] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [43492] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [42348] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [36264] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [43228] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [40672] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [40348] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [46120] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [44632] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [55920] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [54208] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [46440] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [50496] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [35624] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [39136] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [35148] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [47672] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [53916] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [4504] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [46272] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [33096] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [11360] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [6220] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [44080] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [57104] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [57124] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [59544] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [59296] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [62348] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [63856] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [64312] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [57876] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [64396] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [59976] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [68112] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [71496] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [68680] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [70544] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [73564] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [81564] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [79804] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [80484] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [74100] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [58024] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [79304] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [72608] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [84968] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [86468] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [85232] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [80000] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [80236] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [57680] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [48396] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [36548] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [89248] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [44424] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8888 (Press CTRL+C to quit)
+INFO:     Started reloader process [66208] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [90052] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [51492] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [26604] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [130912] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [31728] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [23156] using StatReload
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\__main__.py", line 4, in <module>
+    uvicorn.main()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythoTraceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\__main__.py", line 4, in <module>
+    uvicorn.main()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfraTraceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, i  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1485, in __call__
+    return self.    uvicorn.main()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1406, in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1269, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 824, in invoke
+    return callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 424, in main
+    run(
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 589, in run
+    ChangeReload(config, target=server.run, sockets=[sock]).run()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 52, in run
+    for changes in self:
+                   ^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 71, in __next__
+    return self.should_restart()
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 31, in should_restart
+    for file in self.iter_py_files():
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 51, in iter_py_files
+    for path in list(reload_dir.rglob("*.py")):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1109, in rglob
+    for p in selector.select_from(self):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 236, in _select_from
+    for starting_point in self._iterate_directories(parent_path):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 230, in _iterate_directories
+    for dirpath, dirnames, _ in parent_path.walk():
+                                ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1138, in walk
+    for entry in scandir_it:
+                 ^^^^^^^^^^
+OSError: [WinError 1450] Insufficient system resources exist to complete the requested service: 'C:\\Code1\\smallcap\\backend'
+^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 236, in _select_from
+    for starting_point in self._iterate_directories(parent_path):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 230, in _iterate_directories
+    for dirpath, dirnames, _ in parent_path.walk():
+                                ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1109, in rglob
+    for p in selector.select_from(self):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 236, in _select_from
+    for starting_point in self._iterate_directories(parent_path):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 230, in _iterate_directories
+    for dirpath, dirnames, _ in parent_path.walk():
+                                ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1138, in walk
+    for entry in scandir_it:
+                 ^^^^^^^^^^
+OSError: [WinError 8] Not enough memory resources are available to process this command: 'C:\\Code1\\smallcap\\backend'
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1109, in rglob
+    for p in selector.select_from(self)    run(
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 589, in run
+    ChangeReload(config, target=server.run, sockets=[sock]).run()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 52, in run
+    for changes in self:
+                   ^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 71, in __next__
+    return self.should_restart()
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 31, in should_restart
+    for file in self.iter_py_files():
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\UserTraceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\    return self.should_restart()
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 31, in should_restart
+    for file in self.iter_py_files():
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 51, in iter_py_files
+    for path in list(reload_dir.rglob("*.py")):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1109, in rglob
+    for p in selector.select_from(self):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 236, in _select_from
+    for starting_point in self._iterate_directories(parent_path):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 230, in _iterate_directories
+    for dirpath, dirnames, _ in parent_path.walk():
+                                ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1138, in walk
+    for entry in scandir_it:
+                 ^^^^^^^^^^
+OSError: [WinError 1450] Insufficient system resources exist to complete the requested service: 'C:\\Code1\\smallcap\\backend'
+ges in self:
+                   ^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 71, in __next__
+    return self.should_restart()
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 31, in should_restart
+    for file in self.iter_py_files():
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 51, in iter_py_files
+    for path in list(reload_dir.rglob("*.py")):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1109, in rglob
+    for p in selector.select_from(self):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 236, in _select_from
+    for starting_point in self._iterate_directories(parent_path):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 230, in _iterate_directories
+    for dirpath, dirnames, _ in parent_path.walk():
+                                ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1138, in walk
+    for entry in scandir_it:
+                 ^^^^^^^^^^
+OSError: [WinError 8] Not enough memory resources are available to process this command: 'C:\\Code1\\smallcap\\backend'
+       ^^^^^^^^^^
+OSError: [WinError 8] Not enough memory resources are available to process this command: 'C:\\Code1\\smallcap\\backend\\__pycache__'
+^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 31, in should_restart
+    for file in self.iter_py_files():
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 51, in iter_py_files
+    for path in list(reload_dir.rglob("*.py")):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1109, in rglob
+    for p in selector.select_from(self):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 236, in _select_from
+    for starting_point in self._iterate_directories(parent_path):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^    for path in list(reload_dir.rglob("*.py")):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1109, in rglob
+    for p in selector.select_from(self):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 236, in _select_from
+    for starting_point in self._iterate_directories(parent_path):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 230, in _iterate_directories
+    for dirpath, dirnames, _ in parent_path.walk():
+                                ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1138, in walk
+    for entry in scandir_it:
+                 ^^^^^^^^^^
+OSError: [WinError 8] Not enough memory resources are available to process this command: 'C:\\Code1\\smallcap\\backend'
+^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 31, in should_restart
+    for file in self.iter_py_files():
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 51, in iter_py_files
+    for path in list(reload_dir.rglob("*.py")):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1109, in rglob
+    for p in selector.select_from(self):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 236, in _select_from
+    for starting_point in self._iterate_directories(parent_path):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 230, in _iterate_directories
+    for dirpath, dirnames, _ in parent_path.walk():
+                                ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1138, in walk
+    for entry in scandir_it:
+                 ^^^^^^^^^^
+OSError: [WinError 8] Not enough memory resources are available to process this command: 'C:\\Code1\\smallcap\\backend\\__pycache__'
+lib.py", line 1138, in walk
+    for entry in scandir_it:
+                 ^^^^^^^^^^
+OSError: [WinError 8] Not enough memory resources are available to process this command: 'C:\\Code1\\smallcap\\backend\\__pycache__'
+0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1406, in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 1269, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\click\core.py", line 824, in invoke
+    return callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 424, in main
+    run(
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\main.py", line 589, in run
+    ChangeReload(config, target=server.run, sockets=[sock]).run()
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 52, in run
+    for changes in self:
+                   ^^^^
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\basereload.py", line 71, in __next__
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 31, in should_restart
+  File "C:\Users\raghu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\uvicorn\supervisors\statreload.py", line 51, in iter_py_files
+    for path in list(reload_dir.rglob("*.py")):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1109, in rglob
+    for p in selector.select_from(self):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 236, in _select_from
+    for starting_point in self._iterate_directories(parent_path):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 230, in _iterate_directories
+    for dirpath, dirnames, _ in parent_path.walk():
+                                ^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\pathlib.py", line 1138, in walk
+    for entry in scandir_it:
+                 ^^^^^^^^^^
+OSError: [WinError 8] Not enough memory resources are available to process this command: 'C:\\Code1\\smallcap\\backend'
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [19268] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [29616] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [31168] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [9328] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [28752] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [31068] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [9256] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [7884] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [34384] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [10640] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [8692] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [34524] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [9296] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [13524] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [12656] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [33808] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [9260] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [12184] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [35580] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [32668] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [1788] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [12896] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [11204] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [13008] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [1904] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [32580] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [38140] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [31648] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [24924] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [10100] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [38708] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [3244] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [38132] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [37952] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [31252] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [3404] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [32796] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [29316] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [5292] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [8180] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [11520] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [13024] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [33784] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [15064] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [11728] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [37860] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [24012] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [28380] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [33016] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [31004] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [3424] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [34192] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [38924] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [38056] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [13148] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [23748] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [29840] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [35676] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [40544] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [29096] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [11644] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [19492] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [29320] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [41304] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [34020] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [47044] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [19548] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [35524] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [46628] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [43932] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [36492] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [45968] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [34436] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [44892] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [42632] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [44844] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [45716] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [41332] using StatReload
+INFO:     Will watch for changes in these directories: ['C:\\Code1\\smallcap\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:9180 (Press CTRL+C to quit)
+INFO:     Started reloader process [45324] using StatReload

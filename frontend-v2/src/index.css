@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-950 text-gray-100;
+  }
+}
+
+@layer components {
+  /* Improve readability while preserving existing visual style. */
+  .ui-readable .text-xs {
+    font-size: 0.82rem;
+    line-height: 1.2rem;
+  }
+
+  .ui-readable .text-sm {
+    font-size: 0.95rem;
+    line-height: 1.35rem;
+  }
+}

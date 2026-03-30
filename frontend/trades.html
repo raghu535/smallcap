@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small-Cap Swing Trades</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .signal-badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; margin: 1px; }
+        .tag-green { background: #065f46; color: #6ee7b7; }
+        .tag-yellow { background: #713f12; color: #fde047; }
+        .tag-red { background: #7f1d1d; color: #fca5a5; }
+        .tag-blue { background: #1e3a5f; color: #93c5fd; }
+        .tag-purple { background: #4c1d95; color: #c4b5fd; }
+        .regime-bar { padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; }
+        .regime-NEUTRAL { background: #1e3a5f; }
+        .regime-OVERSOLD { background: #713f12; }
+        .regime-EXTREME_OVERSOLD { background: #7f1d1d; animation: pulse 2s infinite; }
+        .regime-OVERBOUGHT { background: #065f46; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        tr:hover { background: #1e293b; }
+        .tab-active { border-bottom: 2px solid #60a5fa; color: #60a5fa; }
+        .tab-inactive { color: #94a3b8; }
+        .trend-BUILDING { background: #065f46; color: #6ee7b7; }
+        .trend-FADING { background: #7f1d1d; color: #fca5a5; }
+        .trend-DIVERGING { background: #4c1d95; color: #c4b5fd; }
+        .trend-STABLE { background: #1e3a5f; color: #93c5fd; }
+        .trend-MIXED { background: #713f12; color: #fde047; }
+        .trend-badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 0.65rem; font-weight: 700; }
+        .tier-header { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0; cursor: pointer; user-select: none; }
+        .tier-header:hover { opacity: 0.8; }
+        .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 0.375rem; padding: 0.75rem; text-align: center; }
+        .cat-btn { padding: 4px 10px; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; }
+        .cat-btn.active { border-color: white; box-shadow: 0 0 6px rgba(255,255,255,0.2); }
+        .cat-building, .cat-accumulating { background: #065f46; color: #6ee7b7; }
+        .cat-rebounding { background: #1e3a5f; color: #93c5fd; }
+        .cat-peaked { background: #713f12; color: #fde047; }
+        .cat-fresh_fade { background: #92400e; color: #fdba74; }
+        .cat-faded, .cat-washed_out, .cat-flipped { background: #7f1d1d; color: #fca5a5; }
+        .sparkbar { display: inline-block; width: 4px; margin-right: 1px; vertical-align: bottom; border-radius: 1px 1px 0 0; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const API = 'http://localhost:9180';
+
+function fmt(v, dec=2) {
+    if (v === null || v === undefined) return '-';
+    return typeof v === 'number' ? v.toFixed(dec) : v;
+}
+
+function Sidebar({active}) {
+    const [collapsed, setCollapsed] = React.useState(false);
+    const w = collapsed ? 'w-14' : 'w-52';
+    const sections = [
+        { label: 'Trade', items: [
+            { name: 'Scanner', href: '/', icon: '\u{1F50D}' },
+            { name: 'Day Trades', href: '/daytrades', icon: '\u26A1' },
+            { name: 'Swing Trades', href: '/trades', icon: '\u{1F4C8}' },
+            { name: 'Flow', href: '/flow', icon: '\u{1F30A}' },
+        ]},
+        { label: 'Data', items: [
+            { name: 'Symbol', href: '/symbol', icon: '\u{1F3AF}' },
+            { name: 'E*Trade', href: '/etrade', icon: '\u{1F4CA}' },
+            { name: 'Calendar', href: '/calendar', icon: '\u{1F4C5}' },
+            { name: 'Upload', href: '/upload', icon: '\u{2B06}' },
+            { name: 'Simulations', href: '/simulations', icon: '\u{1F9EA}' },
+        ]},
+    ];
+    return (
+        <div className={`fixed top-0 left-0 h-full ${w} bg-slate-900 border-r border-slate-700 flex flex-col transition-all duration-200 z-50`}>
+            <div className="flex items-center justify-between px-3 py-4 border-b border-slate-700">
+                {!collapsed && <span className="text-blue-400 font-bold text-sm">Small-Cap Platform</span>}
+                <button onClick={() => setCollapsed(!collapsed)} className="text-slate-400 hover:text-white text-lg">
+                    {collapsed ? '\u{25B6}' : '\u{25C0}'}
+                </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-2">
+                {sections.map(sec => (
+                    <div key={sec.label} className="mb-2">
+                        {!collapsed && <div className="px-4 py-1 text-xs text-slate-500 uppercase tracking-wider">{sec.label}</div>}
+                        {sec.items.map(item => {
+                            const isActive = active === item.href;
+                            return (
+                                <a key={item.href} href={item.href}
+                                   className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors
+                                       ${isActive ? 'bg-slate-800 text-blue-400 border-r-2 border-blue-400' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
+                                    <span className="text-base">{item.icon}</span>
+                                    {!collapsed && <span>{item.name}</span>}
+                                </a>
+                            );
+                        })}
+                    </div>
+                ))}
+            </nav>
+        </div>
+    );
+}
+
+function TrendBadge({summary}) {
+    if (!summary || summary === 'INSUFFICIENT') return null;
+    return <span className={`trend-badge trend-${summary}`}>{summary}</span>;
+}
+
+/* Compact row for the table */
+function TradeRow({trade, onClick}) {
+    const sigs = trade.signals || [];
+    const bw = trade.bearish_warnings || [];
+    const warnCount = (trade.warnings || []).length + (trade.trend_warnings || []).length;
+    const edgeColor = trade.long_edge >= 60 ? 'text-green-400' : trade.long_edge >= 40 ? 'text-yellow-300' : 'text-slate-400';
+    const isBearish = bw.length > 0;
+
+    return (
+        <tr className="border-b border-slate-800 cursor-pointer text-sm" onClick={() => onClick(trade)}
+            style={isBearish ? {opacity: 0.4} : {}}>
+            <td className="px-3 py-2 font-bold text-white whitespace-nowrap">
+                {trade.symbol}
+                {sigs.length > 0 && (
+                    <span className="ml-1 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold rounded-full bg-green-700 text-white">{sigs.length}</span>
+                )}
+            </td>
+            <td className="px-3 py-2">${fmt(trade.price)}</td>
+            <td className={`px-3 py-2 ${(trade.pct_change||0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                {trade.pct_change ? (trade.pct_change >= 0 ? '+' : '') + fmt(trade.pct_change) + '%' : '-'}
+            </td>
+            <td className={`px-3 py-2 font-bold ${edgeColor}`}>{fmt(trade.long_edge, 0)}</td>
+            <td className="px-3 py-2">
+                {sigs.slice(0, 2).map((s, i) => (
+                    <span key={i} className={`signal-badge ${s.signal === 'FIRST_WHALE' ? 'tag-yellow' : s.signal === 'IGNORED' ? 'tag-purple' : 'tag-green'}`}>
+                        {s.signal}
+                    </span>
+                ))}
+                {sigs.length > 2 && <span className="text-xs text-slate-500 ml-1">+{sigs.length - 2}</span>}
+            </td>
+            <td className="px-3 py-2"><TrendBadge summary={trade.trend_summary} /></td>
+            <td className="px-3 py-2 text-center text-xs">{fmt(trade.delta_conviction, 2)}</td>
+            <td className="px-3 py-2 text-center text-xs">{trade.flow_pct}%</td>
+            <td className="px-3 py-2 text-center text-xs">{trade.hold_period}</td>
+            <td className="px-3 py-2">
+                {isBearish && <span className="signal-badge tag-red">AVOID</span>}
+                {warnCount > 0 && !isBearish && <span className="text-xs text-red-400">{warnCount}w</span>}
+            </td>
+        </tr>
+    );
+}
+
+function TierSection({title, color, items, defaultOpen, onClick, limit}) {
+    const [open, setOpen] = React.useState(defaultOpen);
+    const [showAll, setShowAll] = React.useState(false);
+    const [sortCol, setSortCol] = React.useState('long_edge');
+    const [sortAsc, setSortAsc] = React.useState(false);
+    if (items.length === 0) return null;
+
+    const handleSort = (col) => {
+        if (sortCol === col) { setSortAsc(!sortAsc); }
+        else { setSortCol(col); setSortAsc(false); }
+    };
+    const sortIcon = (col) => sortCol === col ? (sortAsc ? ' \u25B2' : ' \u25BC') : '';
+
+    const sorted = [...items].sort((a, b) => {
+        let av = a[sortCol], bv = b[sortCol];
+        if (sortCol === 'symbol') {
+            av = av || ''; bv = bv || '';
+            return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+        }
+        av = av || 0; bv = bv || 0;
+        return sortAsc ? av - bv : bv - av;
+    });
+
+    const displayItems = (limit && !showAll) ? sorted.slice(0, limit) : sorted;
+    const hasMore = limit && sorted.length > limit;
+
+    return (
+        <div className="mb-3">
+            <div className="tier-header" onClick={() => setOpen(!open)}>
+                <span className="text-xs">{open ? '\u25BC' : '\u25B6'}</span>
+                <span className={`text-sm font-bold ${color}`}>{title}</span>
+                <span className="text-xs text-slate-500">({items.length})</span>
+            </div>
+            {open && (
+                <div className="overflow-x-auto">
+                    <table className="w-full">
+                        <thead>
+                            <tr className="text-xs text-slate-500 border-b border-slate-700">
+                                <th className="px-3 py-1 text-left cursor-pointer hover:text-white" onClick={(e) => {e.stopPropagation(); handleSort('symbol');}}>Symbol{sortIcon('symbol')}</th>
+                                <th className="px-3 py-1 text-left cursor-pointer hover:text-white" onClick={(e) => {e.stopPropagation(); handleSort('price');}}>Price{sortIcon('price')}</th>
+                                <th className="px-3 py-1 text-left cursor-pointer hover:text-white" onClick={(e) => {e.stopPropagation(); handleSort('pct_change');}}>%Chg{sortIcon('pct_change')}</th>
+                                <th className="px-3 py-1 text-left cursor-pointer hover:text-white" onClick={(e) => {e.stopPropagation(); handleSort('long_edge');}}>Edge{sortIcon('long_edge')}</th>
+                                <th className="px-3 py-1 text-left">Signals</th>
+                                <th className="px-3 py-1 text-left">Trend</th>
+                                <th className="px-3 py-1 text-center cursor-pointer hover:text-white" onClick={(e) => {e.stopPropagation(); handleSort('delta_conviction');}}>DC{sortIcon('delta_conviction')}</th>
+                                <th className="px-3 py-1 text-center cursor-pointer hover:text-white" onClick={(e) => {e.stopPropagation(); handleSort('flow_pct');}}>Flow%{sortIcon('flow_pct')}</th>
+                                <th className="px-3 py-1 text-center">Hold</th>
+                                <th className="px-3 py-1 text-left">Warn</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {displayItems.map(item => <TradeRow key={item.symbol} trade={item} onClick={onClick} />)}
+                        </tbody>
+                    </table>
+                    {hasMore && (
+                        <button onClick={() => setShowAll(!showAll)}
+                            className="text-xs text-blue-400 hover:text-blue-300 mt-2 ml-3">
+                            {showAll ? 'Show top 4 only' : `Show all ${sorted.length} \u2192`}
+                        </button>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function IntelPanel({intel}) {
+    const [open, setOpen] = React.useState(false);
+    if (!intel || !intel.length) return null;
+    return (
+        <div className="mb-3">
+            <div className="tier-header" onClick={() => setOpen(!open)}>
+                <span className="text-xs">{open ? '\u25BC' : '\u25B6'}</span>
+                <span className="text-sm font-bold text-yellow-400">AI INTEL</span>
+                <span className="text-xs text-slate-500">({intel.length} patterns)</span>
+            </div>
+            {open && (
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
+                    {intel.map((p, i) => (
+                        <div key={i} className="bg-slate-800 rounded p-2 border border-slate-700">
+                            <div className="flex justify-between">
+                                <span className="text-xs font-bold text-blue-300">{p.pattern}</span>
+                                <span className="text-xs text-green-400">{p.edge}</span>
+                            </div>
+                            <div className="text-sm text-white">{p.symbol} ${fmt(p.price)}</div>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function DetailPanel({item, onClose}) {
+    if (!item) return null;
+    const sigs = item.signals || [];
+    const ts = item.trend_signals || [];
+    const tw = item.trend_warnings || [];
+    const ct = item.context_tags || [];
+    const warns = item.warnings || [];
+    const bw = item.bearish_warnings || [];
+    const trends = item.trends || {};
+    const arrow = (v) => v !== null && v !== undefined ? (v > 0 ? '+' : '') + v.toFixed(2) : '-';
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={onClose}>
+            <div className="bg-slate-800 rounded-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto border border-slate-600" onClick={e => e.stopPropagation()}>
+                <div className="flex justify-between mb-4">
+                    <h2 className="text-2xl font-bold text-white">{item.symbol} - ${fmt(item.price)}</h2>
+                    <button onClick={onClose} className="text-slate-400 hover:text-white text-xl">X</button>
+                </div>
+
+                <div className="grid grid-cols-4 gap-3 mb-4">
+                    <div className="stat-card"><div className="text-xs text-slate-400">Long Edge</div><div className="text-xl font-bold text-green-400">{fmt(item.long_edge, 0)}</div></div>
+                    <div className="stat-card"><div className="text-xs text-slate-400">DC</div><div className="text-xl font-bold">{fmt(item.delta_conviction, 3)}</div></div>
+                    <div className="stat-card"><div className="text-xs text-slate-400">Flow%</div><div className="text-xl font-bold">{item.flow_pct}%</div></div>
+                    <div className="stat-card"><div className="text-xs text-slate-400">Volume</div><div className="text-xl font-bold">{fmt(item.volume_spike)}x</div></div>
+                </div>
+
+                {/* Signals */}
+                {sigs.length > 0 && (
+                    <div className="mb-3">
+                        <div className="text-xs font-bold text-slate-400 mb-1">SIGNALS</div>
+                        {sigs.map((s, i) => (
+                            <span key={i} className="signal-badge tag-green">{s.signal} (+{s.edge_5d}% | {s.win_5d}% win)</span>
+                        ))}
+                    </div>
+                )}
+
+                {/* Trend signals */}
+                {ts.length > 0 && (
+                    <div className="mb-3">
+                        <div className="text-xs font-bold text-slate-400 mb-1">TREND SIGNALS</div>
+                        {ts.map((s, i) => <span key={i} className="signal-badge tag-green">{s.signal} ({s.edge})</span>)}
+                    </div>
+                )}
+
+                {/* Context */}
+                {ct.length > 0 && (
+                    <div className="mb-3">
+                        <div className="text-xs font-bold text-slate-400 mb-1">CONTEXT</div>
+                        {ct.map((t, i) => <span key={i} className="signal-badge tag-blue">{t.tag} {t.edge}</span>)}
+                    </div>
+                )}
+
+                {/* Warnings */}
+                {warns.length > 0 && (
+                    <div className="mb-3">
+                        <div className="text-xs font-bold text-slate-400 mb-1">WARNINGS</div>
+                        {warns.map((w, i) => <span key={i} className="signal-badge tag-red">{w.warning} ({w.return > 0 ? '+' : ''}{w.return}%)</span>)}
+                    </div>
+                )}
+                {tw.length > 0 && (
+                    <div className="mb-3">
+                        {tw.map((w, i) => <span key={i} className="signal-badge tag-red">{w.warning} ({w.return}%)</span>)}
+                    </div>
+                )}
+
+                {/* Bearish */}
+                {bw.length > 0 && (
+                    <div className="mb-3">
+                        <div className="text-xs font-bold text-red-400 mb-1">AVOID</div>
+                        {bw.map((w, i) => <span key={i} className="signal-badge tag-red">AVOID: {w.warning} ({w.avg_drop}%)</span>)}
+                    </div>
+                )}
+
+                {/* Metrics */}
+                <div className="text-xs text-slate-500 mt-3 border-t border-slate-700 pt-2">
+                    Signal: {item.signal} | Band: {item.price_band} | Hold: {item.hold_period} | Bucket: {item.bucket}
+                    <br/>Score: {fmt(item.combined_score,0)} | PI: {fmt(item.premium_imbalance,3)}
+                    | Whales: {item.uw_whale_count || 0} | Delta Sum: {fmt(item.delta_sum,2)} | Sigma2: {fmt(item.sigma2,1)}%
+                </div>
+
+                {/* Trends */}
+                {trends.days_available >= 3 && (
+                    <div className="mt-3 border-t border-slate-700 pt-2">
+                        <div className="flex items-center gap-2 mb-2">
+                            <span className="text-xs font-bold text-slate-400">TRENDS</span>
+                            <TrendBadge summary={item.trend_summary} />
+                            <span className="text-xs text-slate-500">({trends.days_available}d)</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                            {['3', '5', '15'].map(d => {
+                                const dc = trends[`dc_${d}d`];
+                                const vol = trends[`vol_${d}d`];
+                                const pi = trends[`pi_${d}d`];
+                                return (
+                                    <div key={d} className="bg-slate-900 rounded p-2">
+                                        <div className="text-slate-500 font-bold">{d}-Day</div>
+                                        <div>DC: <span className={dc > 0 ? 'text-green-400' : 'text-red-400'}>{arrow(dc)}</span></div>
+                                        <div>Vol: <span className={vol < 0 ? 'text-green-400' : 'text-red-400'}>{arrow(vol)}</span></div>
+                                        <div>PI: <span className={pi > 0 ? 'text-green-400' : 'text-red-400'}>{arrow(pi)}</span></div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/* Sparkline bar chart for journey score history */
+function Sparkline({days, maxScore=100}) {
+    if (!days || !days.length) return null;
+    const h = 28;
+    return (
+        <div style={{height: h, display: 'flex', alignItems: 'flex-end'}}>
+            {days.map((d, i) => {
+                const pct = Math.max(2, (d.score / maxScore) * h);
+                const color = d.score >= 60 ? '#f87171' : d.score >= 40 ? '#fbbf24' : d.score >= 20 ? '#34d399' : '#64748b';
+                return <div key={i} className="sparkbar" style={{height: pct, background: color}} title={`${d.date}: ${d.score}`} />;
+            })}
+        </div>
+    );
+}
+
+const JOURNEY_CATS = [
+    {key: 'building', label: 'BUILDING', action: 'Enter/hold'},
+    {key: 'accumulating', label: 'ACCUMULATING', action: 'Strong entry'},
+    {key: 'rebounding', label: 'REBOUNDING', action: 'Re-entry'},
+    {key: 'peaked', label: 'PEAKED', action: 'Take profit'},
+    {key: 'fresh_fade', label: 'FRESH FADE', action: 'Exit warning'},
+    {key: 'faded', label: 'FADED', action: 'Exit'},
+    {key: 'washed_out', label: 'WASHED OUT', action: 'Dead'},
+    {key: 'flipped', label: 'FLIPPED', action: 'Exit immediately'},
+];
+
+function JourneyCard({item, expanded, onToggle}) {
+    const catObj = JOURNEY_CATS.find(c => c.key === item.category) || {};
+    return (
+        <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 cursor-pointer hover:border-slate-500 transition-colors" onClick={onToggle}>
+            <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-white">{item.symbol}</span>
+                    <span className="text-xs text-slate-400">${fmt(item.price)}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <span className="text-lg font-bold text-white">{fmt(item.current_score, 0)}</span>
+                    <span className={`cat-btn cat-${item.category}`}>{catObj.label}</span>
+                </div>
+            </div>
+            <div className="mb-1"><Sparkline days={item.days} /></div>
+            <div className="text-xs text-slate-500">
+                {item.days_tracked}d tracked | Peak: {fmt(item.peak_score, 0)} on {item.peak_date} | {item.signal}
+            </div>
+            {expanded && (
+                <div className="mt-2 border-t border-slate-700 pt-2" onClick={e => e.stopPropagation()}>
+                    <table className="w-full text-xs">
+                        <thead><tr className="text-slate-500">
+                            <th className="text-left py-0.5">Date</th><th>Score</th><th>PI</th><th>DC</th><th>Whales</th><th>Signal</th><th className="text-right">Price</th>
+                        </tr></thead>
+                        <tbody>
+                            {[...item.days].reverse().map(d => (
+                                <tr key={d.date} className="border-t border-slate-800">
+                                    <td className="py-0.5">{d.date}</td>
+                                    <td className="text-center font-bold">{d.score}</td>
+                                    <td className={`text-center ${d.pi > 0 ? 'text-green-400' : 'text-red-400'}`}>{fmt(d.pi, 2)}</td>
+                                    <td className={`text-center ${d.dc > 0 ? 'text-green-400' : 'text-red-400'}`}>{fmt(d.dc, 2)}</td>
+                                    <td className="text-center">{d.whales}</td>
+                                    <td className="text-center">{d.signal}</td>
+                                    <td className="text-right">${fmt(d.price)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function JourneyPanel({journeys, quietCount, loading: jLoading}) {
+    const [activeCats, setActiveCats] = React.useState(['building', 'accumulating']);
+    const [expandedSym, setExpandedSym] = React.useState(null);
+
+    if (jLoading) return <div className="text-center text-slate-400 py-8">Loading journeys...</div>;
+    if (!journeys) return <div className="text-center text-slate-500 py-8">No journey data.</div>;
+
+    const toggleCat = (key) => {
+        setActiveCats(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
+    };
+
+    const allItems = [];
+    activeCats.forEach(cat => {
+        (journeys[cat] || []).forEach(item => allItems.push(item));
+    });
+    allItems.sort((a, b) => b.current_score - a.current_score);
+
+    return (
+        <div>
+            <div className="flex flex-wrap gap-2 mb-3">
+                {JOURNEY_CATS.map(c => {
+                    const count = (journeys[c.key] || []).length;
+                    const isActive = activeCats.includes(c.key);
+                    return (
+                        <button key={c.key} onClick={() => toggleCat(c.key)}
+                            className={`cat-btn cat-${c.key} ${isActive ? 'active' : 'opacity-50'}`}>
+                            {c.label} ({count})
+                        </button>
+                    );
+                })}
+                <span className="text-xs text-slate-500 self-center ml-2">{quietCount} quiet</span>
+            </div>
+            {allItems.length === 0 ? (
+                <div className="text-center text-slate-500 py-8">No symbols in selected categories.</div>
+            ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    {allItems.map(item => (
+                        <JourneyCard key={item.symbol} item={item}
+                            expanded={expandedSym === item.symbol}
+                            onToggle={() => setExpandedSym(expandedSym === item.symbol ? null : item.symbol)} />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function DateNavigator({dates, selectedDate, onDateChange}) {
+    const idx = dates.indexOf(selectedDate);
+    const canPrev = idx < dates.length - 1;
+    const canNext = idx > 0;
+    return (
+        <div className="flex items-center gap-2">
+            <button onClick={() => canPrev && onDateChange(dates[idx + 1])}
+                disabled={!canPrev}
+                className={`px-2 py-1 rounded text-sm ${canPrev ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}`}>
+                &larr;
+            </button>
+            <select value={selectedDate} onChange={e => onDateChange(e.target.value)}
+                className="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-sm text-white">
+                {dates.map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
+            <button onClick={() => canNext && onDateChange(dates[idx - 1])}
+                disabled={!canNext}
+                className={`px-2 py-1 rounded text-sm ${canNext ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}`}>
+                &rarr;
+            </button>
+        </div>
+    );
+}
+
+function App() {
+    const now = new Date(); const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+    const [selectedDate, setSelectedDate] = React.useState(today);
+    const [dates, setDates] = React.useState([]);
+    const [data, setData] = React.useState(null);
+    const [intel, setIntel] = React.useState(null);
+    const [loading, setLoading] = React.useState(true);
+    const [tab, setTab] = React.useState('SHORT');
+    const [selected, setSelected] = React.useState(null);
+    const [filter, setFilter] = React.useState('');
+    const [signalFilter, setSignalFilter] = React.useState('ALL');
+    const [error, setError] = React.useState(null);
+    const [stale, setStale] = React.useState(null);
+    const [journeys, setJourneys] = React.useState(null);
+    const [journeyLoading, setJourneyLoading] = React.useState(false);
+    const [journeyQuiet, setJourneyQuiet] = React.useState(0);
+    const journeyLoaded = React.useRef(false);
+
+    React.useEffect(() => {
+        Promise.all([
+            fetch(`${API}/health`).then(r => r.json()),
+            fetch(`${API}/api/dates`).then(r => r.json()),
+        ]).then(([h, d]) => {
+            setStale(!(h.recent_dates || []).includes(today));
+            const dateList = (d.dates || []).map(x => x.date);
+            setDates(dateList);
+            if (dateList.length > 0) setSelectedDate(dateList[0]);
+        }).catch(() => {});
+    }, []);
+
+    const load = (dt) => {
+        setLoading(true);
+        setError(null);
+        Promise.all([
+            fetch(`${API}/swing-trades?upload_date=${dt}`).then(r => r.json()),
+            fetch(`${API}/api/intel?upload_date=${dt}`).then(r => r.json()),
+        ]).then(([d, i]) => {
+            setData(d);
+            setIntel(i);
+            setLoading(false);
+        }).catch(e => { console.error(e); setError(e.message); setLoading(false); });
+    };
+
+    React.useEffect(() => { load(selectedDate); journeyLoaded.current = false; setJourneys(null); }, [selectedDate]);
+
+    React.useEffect(() => {
+        if (tab === 'JOURNEY' && !journeyLoaded.current) {
+            journeyLoaded.current = true;
+            setJourneyLoading(true);
+            fetch(`${API}/api/journeys?upload_date=${selectedDate}`).then(r => r.json()).then(d => {
+                setJourneys(d.journeys);
+                setJourneyQuiet(d.quiet_count || 0);
+                setJourneyLoading(false);
+            }).catch(() => setJourneyLoading(false));
+        }
+    }, [tab, selectedDate]);
+
+    if (loading && !data) return (
+        <div className="flex"><Sidebar active="/trades" /><div className="ml-52 flex-1 p-8 text-center text-slate-400">Loading swing trades...</div></div>
+    );
+
+    const buckets = data?.buckets || {};
+    const allInBucket = buckets[tab] || [];
+    const hasBearish = (t) => t.bearish_warnings && t.bearish_warnings.length > 0;
+    const hasSignals = (t) => (t.signals && t.signals.length > 0) || (t.trend_signals && t.trend_signals.length > 0);
+
+    // Collect all unique signals across all items for the dropdown
+    const allSignals = React.useMemo(() => {
+        const sigSet = new Set();
+        allInBucket.forEach(t => {
+            (t.signals || []).forEach(s => sigSet.add(s.signal));
+        });
+        return [...sigSet].sort();
+    }, [allInBucket]);
+
+    const filtered = allInBucket.filter(t => {
+        if (filter && !t.symbol.includes(filter.toUpperCase())) return false;
+        if (signalFilter !== 'ALL') {
+            const sigs = (t.signals || []).map(s => s.signal);
+            if (!sigs.includes(signalFilter)) return false;
+        }
+        return true;
+    });
+
+    // Tier into groups
+    const topPicks = filtered.filter(t => !hasBearish(t) && hasSignals(t) && (t.long_edge || 0) >= 60)
+        .sort((a, b) => (b.long_edge || 0) - (a.long_edge || 0));
+    const watch = filtered.filter(t => !hasBearish(t) && hasSignals(t) && (t.long_edge || 0) >= 40 && (t.long_edge || 0) < 60)
+        .sort((a, b) => (b.long_edge || 0) - (a.long_edge || 0));
+    const low = filtered.filter(t => !hasBearish(t) && ((t.long_edge || 0) < 40 || !hasSignals(t)))
+        .sort((a, b) => (b.long_edge || 0) - (a.long_edge || 0));
+    const avoid = filtered.filter(t => hasBearish(t))
+        .sort((a, b) => (b.long_edge || 0) - (a.long_edge || 0));
+
+    const counts = data?.counts || {};
+
+    return (
+        <div className="flex">
+            <Sidebar active="/trades" />
+            <div className="ml-52 flex-1 min-h-screen">
+            <div className="flex items-center gap-3 px-6 py-2 border-b border-slate-700">
+                <h1 className="text-lg font-bold text-blue-400">Swing Trades</h1>
+                <div className="ml-auto">
+                    {dates.length > 0 ? <DateNavigator dates={dates} selectedDate={selectedDate} onDateChange={setSelectedDate} />
+                        : <input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)}
+                            className="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-sm text-white" />}
+                </div>
+            </div>
+            <div className="px-6 py-3">
+                {/* Regime */}
+                {data?.regime && (
+                    <div className={`regime-bar regime-${data.regime.regime} mb-3`}>
+                        {data.regime.regime}
+                        <span className="ml-4 text-sm opacity-80">
+                            Breadth: {data.regime.breadth?.toFixed(1)}% | {data.regime.count} stocks
+                        </span>
+                    </div>
+                )}
+
+                {error && (
+                    <div className="bg-red-900 border border-red-700 rounded p-3 mb-3 text-red-300 text-sm">
+                        Failed to load: {error}
+                    </div>
+                )}
+
+                {/* ACTION PLAN — Best picks across all buckets */}
+                {(() => {
+                    const allBuckets = data?.buckets || {};
+                    const noBearish = (t) => !(t.bearish_warnings && t.bearish_warnings.length);
+                    const withSignals = (t) => (t.signals && t.signals.length > 0);
+                    const planItems = [];
+                    const bucketLabels = {SHORT: 'Buy weekly calls or shares. Hold 1-5 days.', MEDIUM: 'Buy monthly calls or shares. Hold 2-8 weeks.', LONG: 'Buy LEAPS or shares. Hold 3-12 months.'};
+                    const bucketColors = {SHORT: 'border-blue-700 hover:border-blue-500', MEDIUM: 'border-purple-700 hover:border-purple-500', LONG: 'border-green-700 hover:border-green-500'};
+                    const bucketTextColors = {SHORT: 'text-blue-400', MEDIUM: 'text-purple-400', LONG: 'text-green-400'};
+                    ['SHORT', 'MEDIUM', 'LONG'].forEach(bkt => {
+                        const best = (allBuckets[bkt] || [])
+                            .filter(t => noBearish(t) && withSignals(t) && (t.long_edge || 0) >= 50)
+                            .sort((a, b) => (b.long_edge || 0) - (a.long_edge || 0))
+                            .slice(0, 2);
+                        best.forEach(t => planItems.push({...t, _bucket: bkt}));
+                    });
+                    if (!planItems.length) return null;
+                    return (
+                        <div className="mb-4">
+                            <h2 className="text-sm font-bold text-yellow-300 mb-2">ACTION PLAN — Best Trades by Timeframe</h2>
+                            <div className="grid grid-cols-3 gap-3">
+                                {['SHORT', 'MEDIUM', 'LONG'].map(bkt => {
+                                    const bktItems = planItems.filter(t => t._bucket === bkt);
+                                    if (!bktItems.length) return (
+                                        <div key={bkt} className="bg-slate-800 border border-slate-700 rounded-lg p-3 opacity-50">
+                                            <div className={`text-xs font-bold ${bucketTextColors[bkt]} mb-1`}>{bkt} TERM</div>
+                                            <div className="text-xs text-slate-500">No high-conviction picks</div>
+                                        </div>
+                                    );
+                                    return (
+                                        <div key={bkt} className={`bg-slate-800 border ${bucketColors[bkt]} rounded-lg p-3`}>
+                                            <div className={`text-xs font-bold ${bucketTextColors[bkt]} mb-2`}>{bkt} TERM</div>
+                                            {bktItems.map(t => (
+                                                <div key={t.symbol} className="mb-2 cursor-pointer hover:opacity-80" onClick={() => setSelected(t)}>
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-sm font-bold text-white">{t.symbol} <span className="text-slate-400 font-normal">${fmt(t.price)}</span></span>
+                                                        <span className="text-sm font-bold text-green-400">Edge {fmt(t.long_edge, 0)}</span>
+                                                    </div>
+                                                    <div className="text-xs text-slate-400 mt-0.5">
+                                                        {(t.signals || []).slice(0, 2).map(s => s.signal).join(', ')}
+                                                        {t.trend_summary ? ` | ${t.trend_summary}` : ''}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            <div className="text-xs text-slate-500 mt-1 border-t border-slate-700 pt-1">{bucketLabels[bkt]}</div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    );
+                })()}
+
+                {/* Intel - collapsed */}
+                <IntelPanel intel={intel?.intel} />
+
+                {/* Tab Bar + filters */}
+                <div className="flex items-center gap-6 border-b border-slate-700 mb-3">
+                    {['SHORT', 'MEDIUM', 'LONG'].map(b => (
+                        <button key={b} onClick={() => setTab(b)}
+                            className={`pb-2 px-1 text-sm font-medium ${tab === b ? 'tab-active' : 'tab-inactive'}`}>
+                            {b} ({counts[b] || 0})
+                            <span className="text-xs ml-1 opacity-60">
+                                {b === 'SHORT' ? '1-5D' : b === 'MEDIUM' ? '2-8W' : '3-12M'}
+                            </span>
+                        </button>
+                    ))}
+                    <button onClick={() => setTab('JOURNEY')}
+                        className={`pb-2 px-1 text-sm font-medium ${tab === 'JOURNEY' ? 'tab-active' : 'tab-inactive'}`}>
+                        JOURNEY
+                        <span className="text-xs ml-1 opacity-60">lifecycle</span>
+                    </button>
+                    {tab !== 'JOURNEY' && (
+                        <div className="ml-auto flex items-center gap-3">
+                            <span className="text-xs text-green-400 font-medium">LONG ONLY</span>
+                            <select value={signalFilter} onChange={e => setSignalFilter(e.target.value)}
+                                className="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-sm text-white">
+                                <option value="ALL">All Signals</option>
+                                {allSignals.map(s => <option key={s} value={s}>{s}</option>)}
+                            </select>
+                            <input type="text" placeholder="Symbol..." value={filter} onChange={e => setFilter(e.target.value)}
+                                className="bg-slate-800 border border-slate-600 rounded px-3 py-1 text-sm text-white w-28" />
+                            <span className="text-xs text-slate-500">
+                                {topPicks.length} top | {watch.length} watch | {avoid.length} avoid | {data?.date}
+                            </span>
+                        </div>
+                    )}
+                </div>
+
+                {/* Content: Journey tab or Swing tiered sections */}
+                {tab === 'JOURNEY' ? (
+                    <JourneyPanel journeys={journeys} quietCount={journeyQuiet} loading={journeyLoading} />
+                ) : (
+                    <>
+                        <TierSection title="TOP PICKS" color="text-green-400" items={topPicks}
+                            defaultOpen={true} onClick={setSelected} limit={4} />
+                        <TierSection title="WATCH LIST" color="text-yellow-300" items={watch}
+                            defaultOpen={true} onClick={setSelected} limit={4} />
+                        <TierSection title="LOW CONVICTION / NO SIGNALS" color="text-slate-500" items={low}
+                            defaultOpen={false} onClick={setSelected} />
+                        <TierSection title="AVOID (Bearish)" color="text-red-400" items={avoid}
+                            defaultOpen={false} onClick={setSelected} />
+
+                        {filtered.length === 0 && !loading && (
+                            <div className="text-center text-slate-500 py-8">No trades in this bucket.</div>
+                        )}
+                    </>
+                )}
+            </div>
+
+            <DetailPanel item={selected} onClose={() => setSelected(null)} />
+            </div>
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
